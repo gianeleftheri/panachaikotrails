@@ -287,6 +287,9 @@ body{font-family:Inter,Arial,sans-serif}
 .navigation > .hub > .editorial-tile{width:100%;min-width:0}
 .navigation .updates{margin-right:6px}
 @media(max-width:760px){.navigation > .hub{gap:22px;margin-right:5px}.navigation .updates{margin-right:5px}}
+
+/* Compact text-only trail index. */
+#category-feed-trails{gap:0}#category-feed-trails .entry{padding:14px 0;margin:0}#category-feed-trails .entry-link{display:flex;align-items:center;justify-content:space-between;gap:12px}#category-feed-trails .entry h3{margin:0;min-width:0}#category-feed-trails .entry-action{flex-shrink:0;margin:0;white-space:nowrap}@media(max-width:640px){#category-feed-trails .entry-link{flex-wrap:wrap;gap:8px}}
 </style>
 </head>
 <body>
@@ -331,7 +334,7 @@ body{font-family:Inter,Arial,sans-serif}
 <a href={`#${item.id}`} data-dialog={item.id} class="tile-heading"><h2 id={`tile-title-${item.id}`}>{item.title}</h2></a>
 <div class="tile-entries">
 <div class="category-feed" id={`category-feed-${item.id}`} aria-live="polite"><p>Φόρτωση άρθρων…</p></div>
-{featuredVideos.filter(video=>video.category===item.id).map(video=><article class="entry video-entry"><a class="entry-link" href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer"><div class="video-thumb"><img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={`Μικρογραφία βίντεο: ${video.title}`} loading="lazy" width="480" height="360"/><span class="video-play" aria-hidden="true">▶</span></div><span class="entry-meta">YOUTUBE · ΠΑΝΑΧΑΪΚΟ</span><h3>{video.title}</h3><span class="entry-action">Δες το βίντεο ↗</span></a></article>)}
+{featuredVideos.filter(video=>video.category===item.id&&item.id!=='trails').map(video=><article class="entry video-entry"><a class="entry-link" href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer"><div class="video-thumb"><img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={`Μικρογραφία βίντεο: ${video.title}`} loading="lazy" width="480" height="360"/><span class="video-play" aria-hidden="true">▶</span></div><span class="entry-meta">YOUTUBE · ΠΑΝΑΧΑΪΚΟ</span><h3>{video.title}</h3><span class="entry-action">Δες το βίντεο ↗</span></a></article>)}
 </div>
 <a href={`#${item.id}`} data-dialog={item.id} class="tile-bottom"><span>{item.detail}</span><span aria-hidden="true">↗</span></a>
 </section>)}
@@ -366,7 +369,7 @@ body{font-family:Inter,Arial,sans-serif}
 <script is:inline>
 (()=>{
 const categoryIds={news:1,trails:3,pois:4,tips:5,gear:6};
-function renderCategory(root,items,news=false){
+function renderCategory(root,items,news=false,trails=false){
  if(!root)return;
  root.replaceChildren();
  if(!items.length){const p=document.createElement('p');p.textContent='Δεν υπάρχουν ακόμη δημοσιευμένα άρθρα.';root.append(p);return}
@@ -374,10 +377,10 @@ function renderCategory(root,items,news=false){
   const a=document.createElement('a');a.className=news?'news-row':'entry-link';a.href='/article/'+encodeURIComponent(item.id);
   if(news){a.textContent=item.title;root.append(a);continue}
   const article=document.createElement('article');article.className='entry';
-  if(item.image){try{const url=new URL(item.image);if(url.protocol==='https:'){const fig=document.createElement('figure'),img=document.createElement('img');img.src=url.href;img.alt=item.alt||'';img.loading='lazy';img.width=800;img.height=450;fig.append(img);a.append(fig)}}catch{}}
+  if(!trails&&item.image){try{const url=new URL(item.image);if(url.protocol==='https:'){const fig=document.createElement('figure'),img=document.createElement('img');img.src=url.href;img.alt=item.alt||'';img.loading='lazy';img.width=800;img.height=450;fig.append(img);a.append(fig)}}catch{}}
   const h=document.createElement('h3');h.textContent=item.title;a.append(h);
-  if(item.excerpt){const p=document.createElement('p');p.textContent=item.excerpt;a.append(p)}
-  const more=document.createElement('span');more.className='entry-action';more.textContent='Διάβασε περισσότερα ↗';a.append(more);article.append(a);root.append(article);
+  if(!trails&&item.excerpt){const p=document.createElement('p');p.textContent=item.excerpt;a.append(p)}
+  const more=document.createElement('span');more.className='entry-action';more.textContent=trails?'Περισσότερα ↗':'Διάβασε περισσότερα ↗';a.append(more);article.append(a);root.append(article);
  }
 }
 async function loadUpdates(){
@@ -385,7 +388,7 @@ async function loadUpdates(){
   const roots=key==='news'?[document.getElementById('updates-feed'),document.getElementById('news-feed')]:[document.getElementById('category-feed-'+key)];
   try{
    const r=await fetch('/api/category-posts?category='+encodeURIComponent(key),{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.items))throw Error();
-   roots.forEach(root=>renderCategory(root,data.items,key==='news'));
+   roots.forEach(root=>renderCategory(root,data.items,key==='news',key==='trails'));
   }catch{roots.forEach(root=>{if(root)root.textContent='Οι δημοσιεύσεις δεν είναι διαθέσιμες αυτή τη στιγμή.'})}
  }));
 }

@@ -281,6 +281,12 @@ body{font-family:Inter,Arial,sans-serif}
 /* Keep section pictograms aligned to the right without decorative numbers. */
 .tile-top{justify-content:flex-end}
 .category-feed{display:grid;gap:22px;min-width:0}.category-feed:empty{display:none}.hub{align-items:start}
+
+/* Full-width stacked editorial sections; keep weather in the separate sidebar. */
+.navigation > .hub{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;margin-right:6px}
+.navigation > .hub > .editorial-tile{width:100%;min-width:0}
+.navigation .updates{margin-right:6px}
+@media(max-width:760px){.navigation > .hub{gap:22px;margin-right:5px}.navigation .updates{margin-right:5px}}
 </style>
 </head>
 <body>

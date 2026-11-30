@@ -333,7 +333,11 @@ body{font-family:Inter,Arial,sans-serif}
 </header>
 <main id="hub" class="split">
 <section class="navigation">
-<section class="updates"><div class="box-label"><h2>ΝΕΑ</h2></div><div id="updates-feed" aria-live="polite"><p>Φόρτωση δημοσιεύσεων…</p></div><a class="text-link" href="#news" data-dialog="news">Όλες οι ενημερώσεις ↗</a></section>
+<section class="updates"><div class="box-label"><h2>ΝΕΑ</h2></div><div class="news-summary">
+  <a class="news-row" href="#tile-title-trails">12 διαδρομές με περιγραφές και συνδέσμους προς τον χάρτη</a>
+  <a class="news-row" href="#tile-title-pois">11 σημεία ενδιαφέροντος στο Παναχαϊκό</a>
+  <a class="news-row" href="#environment-center-title">Νέα ενότητα για το Κέντρο Περιβαλλοντικής Πληροφόρησης στο Πουρναρόκαστρο</a>
+</div><a class="text-link" href="#news" data-dialog="news">Αρχείο άρθρων ↗</a></section>
 <section class="center-panel" aria-labelledby="environment-center-title">
   <h2 id="environment-center-title">Κέντρο Περιβαλλοντικής Πληροφόρησης Παναχαϊκού</h2>
   <p>Στο Πουρναρόκαστρο Αχαΐας, το Κέντρο Περιβαλλοντικής Πληροφόρησης ενημερώνει τους επισκέπτες για τη φύση και την προστασία του Παναχαϊκού. Ο Δήμος Πατρέων λειτουργεί το Κέντρο από το 2011.</p>
@@ -395,7 +399,7 @@ function renderCategory(root,items,news=false,compact=false){
 }
 async function loadUpdates(){
  await Promise.all(Object.keys(categoryIds).map(async key=>{
-  const roots=key==='news'?[document.getElementById('updates-feed'),document.getElementById('news-feed')]:[document.getElementById('category-feed-'+key)];
+  const roots=key==='news'?[document.getElementById('news-feed')]:[document.getElementById('category-feed-'+key)];
   try{
    const r=await fetch('/api/category-posts?category='+encodeURIComponent(key),{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.items))throw Error();
    roots.forEach(root=>renderCategory(root,data.items,key==='news',key==='trails'||key==='pois'));

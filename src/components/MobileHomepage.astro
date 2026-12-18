@@ -57,6 +57,15 @@ const desktopLink = Astro.url.hostname === 'mb.panachaikotrails.gr' ? 'https://p
           <h2 class="pt-mobile-section-title">Νέα</h2>
           <div id="pt-mobile-news-home"><p class="pt-mobile-muted" role="status">Φόρτωση άρθρων…</p></div>
           <a class="pt-mobile-btn pt-mobile-btn-paper" href="#news">Όλα τα νέα ↗</a>
+          <section class="pt-mobile-card" style="--section:#ced8b9" aria-labelledby="pt-environment-center">
+            <div class="pt-mobile-card-head"><h2 id="pt-environment-center">Κέντρο Περιβαλλοντικής Πληροφόρησης Παναχαϊκού</h2></div>
+            <div class="pt-mobile-card-body">
+              <p>Στο Πουρναρόκαστρο Αχαΐας, το Κέντρο Περιβαλλοντικής Πληροφόρησης ενημερώνει τους επισκέπτες για τη φύση και την προστασία του Παναχαϊκού. Ο Δήμος Πατρέων λειτουργεί το Κέντρο από το 2011.</p>
+              <p>Το ενημερωτικό υλικό παρουσιάζει τις κορυφές του βουνού, το οροπέδιο Πρασούδι και τα νερά του Γλαύκου και του Σελινούντα. Εξηγεί γιατί μεγάλο μέρος του Παναχαϊκού ανήκει στο δίκτυο Natura 2000 και αναδεικνύει τη χλωρίδα, την άγρια ζωή, τους παραδοσιακούς οικισμούς και τις δυνατότητες πεζοπορίας.</p>
+              <a class="pt-mobile-btn pt-mobile-btn-paper" href="/article/291?view=mobile">Περισσότερα και φωτογραφίες ↗</a>
+              <p style="margin-top:12px;margin-bottom:0"><a href="https://e-patras.gr/el/qrcode-panahaiko" style="color:inherit">Πηγή: Δήμος Πατρέων ↗</a></p>
+            </div>
+          </section>
           <h2 class="pt-mobile-section-title" id="weather">Καιρός</h2>
           {([{key:'panachaiko',title:'Παναχαϊκό',color:'#ead694'},{key:'patra',title:'Πάτρα',color:'#b8d9d8'}] as const).map(s=><section class="pt-mobile-card" style={'--section:'+s.color}><div class="pt-mobile-card-head"><h2>Καιρός {s.title}</h2><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg></div><div class="pt-mobile-card-body" data-mobile-weather={s.key} aria-live="polite"><p class="pt-mobile-muted">Φόρτωση μετρήσεων…</p></div></section>)}
           <section class="pt-mobile-card">

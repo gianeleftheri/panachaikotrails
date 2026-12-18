@@ -7,7 +7,7 @@ import { trailIcon } from '../lib/trail-icons';
   <div class="rb-step">
     <div class="rb-step-label"><span class="rb-step-num">1</span>Αφετηρία</div>
     <button class="rb-gps-btn" id="rbGpsBtn" type="button"><span set:html={trailIcon('pin')} />Χρήση της θέσης μου (GPS)</button>
-    <div class="rb-status" id="rbGpsStatus"></div>
+    <div class="rb-status" id="rbGpsStatus" role="status" aria-live="polite"></div>
   </div>
 
   <div class="rb-step">
@@ -27,7 +27,7 @@ import { trailIcon } from '../lib/trail-icons';
   <input type="hidden" name="rbMode" value="ors" />
 
   <button class="rb-calc-btn" id="rbCalcBtn" type="button" disabled>Υπολογισμός διαδρομής</button>
-  <div class="rb-status" id="rbResultStatus"></div>
+  <div class="rb-status" id="rbResultStatus" role="status" aria-live="polite"></div>
 </section>
 
 <style>

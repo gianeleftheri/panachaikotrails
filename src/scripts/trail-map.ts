@@ -3,6 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import type { Trail, TrailCollection, TrailPoi, TrailPoint } from '../types/trail';
 import { loadInitialTrails, refreshTrailsFromCms, P14_REFERENCE } from './trail-data';
 import { createTrailContentController } from './trail-content';
+import { syncRouteCalculationState } from './route-selection';
 
 type UserPosition = { lat: number; lng: number; accuracy: number };
 
@@ -33,8 +34,6 @@ if (app) {
   const rbGpsBtn = document.getElementById('rbGpsBtn') as HTMLButtonElement | null;
   const rbGpsStatus = document.getElementById('rbGpsStatus');
   const rbTrailSelect = document.getElementById('rbTrailSelect') as HTMLSelectElement | null;
-  const rbCalcBtn = document.getElementById('rbCalcBtn') as HTMLButtonElement | null;
-  const rbResultStatus = document.getElementById('rbResultStatus');
   const distanceBadge = document.getElementById('distanceBadge');
   const shelterBtn = document.getElementById('shelterBtn');
   const shelterPanel = document.getElementById('shelterPanel');
@@ -264,10 +263,8 @@ if (app) {
   let userPosition: UserPosition | null = null;
   let watchId: number | null = null;
   let userMarker: L.Marker | null = null;
-  let routeLine: L.Polyline | null = null;
   let shelterLine: L.Polyline | null = null;
   let selectionPulseTimers: number[] = [];
-  let autoCalculateAfterGps = false;
 
   const contentController = createTrailContentController(map, code => trails[code]);
 
@@ -783,17 +780,7 @@ if (app) {
     distanceBadge.classList.add('show');
   };
 
-  const syncRouteCalculationState = () => {
-    const kind = document.querySelector<HTMLInputElement>('input[name="rbDestinationKind"]:checked')?.value ?? 'trail';
-    if (rbCalcBtn) rbCalcBtn.disabled = kind === 'trail' ? !(userPosition && rbTrailSelect?.value) : !(document.getElementById('destinationLat') as HTMLInputElement | null)?.value;
-  };
-
-  const maybeCalculateAfterGps = () => {
-    syncRouteCalculationState();
-    autoCalculateAfterGps = false;
-  };
-
-  const selectTrail = (code: string, fly = true, pulse = true) => {
+  const selectTrail = (code: string, fly = true, pulse = true, updateRoute = true) => {
     const trail = trails[code]; if (!trail) return;
     requestedCode = code;
     if (selectedCode && selectedCode !== code) clearSelectedPoiMarkers();
@@ -804,9 +791,8 @@ if (app) {
       if (previousRow) previousRow.style.borderLeftColor = 'transparent';
     }
     selectedCode = code;
-    if (rbTrailSelect) rbTrailSelect.value = code;
+    if (rbTrailSelect && updateRoute) rbTrailSelect.value = code;
     syncRouteCalculationState();
-    maybeCalculateAfterGps();
     const group = layers.get(code);
     setTrailStyle(code, true);
     if (pulse) pulseTrailSelection(code);
@@ -817,7 +803,7 @@ if (app) {
     fillDrawer(code, trail);
     if (drawerDesktopQuery.matches) openDrawer(); else prepareDrawerForUserOpen();
     updateDistanceBadge();
-    document.dispatchEvent(new CustomEvent('panachaiko:trail-selected', { detail: { code } }));
+    if (updateRoute) document.dispatchEvent(new CustomEvent('panachaiko:trail-selected', { detail: { code } }));
     if (view3dTitle) view3dTitle.textContent = `3D · ${code} — ${trail.name}`;
   };
 
@@ -837,6 +823,7 @@ if (app) {
     // Προτιμάμε την τελευταία επιλογή που ζήτησε ο χρήστης, ώστε το drawer,
     // η ενεργή γραμμή και το 3D να παραμένουν συγχρονισμένα.
     const previousSelection = requestedCode ?? selectedCode;
+    const previousRouteSelection = rbTrailSelect?.value || (fitMap ? previousSelection : null);
     selectedCode = null;
     trails = nextTrails;
     runtime.__panachaikoTrails = trails;
@@ -885,7 +872,14 @@ if (app) {
     if (countElement) countElement.textContent = String(codes.length);
     app.dataset.trailCount = String(codes.length);
     if (fitMap && allBounds.length) map.fitBounds(L.latLngBounds(allBounds), { padding: [40, 40] });
-    if (previousSelection && trails[previousSelection]) selectTrail(previousSelection, false, false);
+    if (previousSelection && trails[previousSelection]) selectTrail(previousSelection, false, false, fitMap);
+    if (rbTrailSelect && previousRouteSelection) {
+      rbTrailSelect.value = trails[previousRouteSelection] ? previousRouteSelection : '';
+      if (!rbTrailSelect.value && document.querySelector<HTMLInputElement>('input[name="rbDestinationKind"]:checked')?.value === 'trail') {
+        document.dispatchEvent(new CustomEvent('panachaiko:destination-clear'));
+      }
+    }
+    syncRouteCalculationState();
   };
 
   renderTrails(trails, true);
@@ -922,7 +916,7 @@ if (app) {
     const open = routeBuilderPanel?.classList.toggle('open') ?? false;
     routeBuilderToggle.classList.toggle('open', open);
     routeBuilderToggle.setAttribute('aria-expanded', String(open));
-    if (open && selectedCode && rbTrailSelect && document.querySelector<HTMLInputElement>('input[name="rbDestinationKind"]:checked')?.value === 'trail') rbTrailSelect.value = selectedCode;
+    if (open && selectedCode && rbTrailSelect && !rbTrailSelect.value && document.querySelector<HTMLInputElement>('input[name="rbDestinationKind"]:checked')?.value === 'trail') rbTrailSelect.value = selectedCode;
     syncRouteCalculationState();
     setTrailPanelOpen(false);
     closeDrawer();
@@ -937,7 +931,6 @@ if (app) {
     if (rbGpsStatus) { rbGpsStatus.textContent = `Ακρίβεια περίπου ${Math.round(userPosition.accuracy)} μ`; rbGpsStatus.className = 'rb-status ok'; }
     syncRouteCalculationState();
     updateDistanceBadge();
-    maybeCalculateAfterGps();
   };
 
   const enableRecenter = () => {
@@ -949,37 +942,26 @@ if (app) {
   const startGps = () => {
     if (!navigator.geolocation) { if (rbGpsStatus) rbGpsStatus.textContent = 'Το GPS δεν είναι διαθέσιμο.'; return; }
     enableRecenter();
-    autoCalculateAfterGps = true;
-    if (rbCalcBtn) rbCalcBtn.disabled = true;
     if (rbGpsStatus) { rbGpsStatus.textContent = 'Αναζήτηση θέσης…'; rbGpsStatus.className = 'rb-status warn'; }
-    if (watchId === null) watchId = navigator.geolocation.watchPosition(applyPosition, () => {
-      autoCalculateAfterGps = false;
+    if (watchId === null) watchId = navigator.geolocation.watchPosition(position => {
+      applyPosition(position);
+      document.dispatchEvent(new CustomEvent('panachaiko:gps-position', { detail: position }));
+    }, error => {
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      watchId = null;
       syncRouteCalculationState();
-      if (rbGpsStatus) rbGpsStatus.textContent = 'Δεν δόθηκε πρόσβαση στη θέση.';
+      if (rbGpsStatus) rbGpsStatus.textContent = error.code === 1 ? 'Δεν δόθηκε πρόσβαση στη θέση. Ελέγξτε τις άδειες τοποθεσίας.' : 'Δεν βρέθηκε θέση GPS. Δοκιμάστε ξανά.';
     }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 });
-    else if (userPosition) maybeCalculateAfterGps();
+    else if (userPosition) syncRouteCalculationState();
   };
+  document.addEventListener('panachaiko:route-gps-position', event => applyPosition((event as CustomEvent<GeolocationPosition>).detail));
   if (locateBtn) locateBtn.disabled = !('geolocation' in navigator);
   locateBtn?.addEventListener('click', startGps); rbGpsBtn?.addEventListener('click', startGps);
   recenterBtn?.addEventListener('click', () => { if (userPosition) { map.flyTo([userPosition.lat, userPosition.lng], 16); recenterBtn.classList.add('following'); } });
   map.on('dragstart', () => recenterBtn?.classList.remove('following'));
   document.addEventListener('panachaiko:navigation-start', enableRecenter);
 
-  rbTrailSelect?.addEventListener('change', () => {
-    syncRouteCalculationState();
-    maybeCalculateAfterGps();
-  });
-  rbCalcBtn?.addEventListener('click', () => {
-    if (!userPosition || !rbTrailSelect?.value) return;
-    const code = rbTrailSelect.value; selectTrail(code);
-    const nearest = nearestPoint(trails[code], userPosition); if (!nearest) return;
-    if (routeLine) map.removeLayer(routeLine);
-    routeLine = L.polyline([[userPosition.lat, userPosition.lng], [nearest.point[1], nearest.point[0]]], { color: '#cf5a34', weight: 4, dashArray: '7 7' }).addTo(map);
-    enableRecenter();
-    const mode = (document.querySelector<HTMLInputElement>('input[name="rbMode"]:checked')?.value ?? 'straight');
-    if (rbResultStatus) { rbResultStatus.textContent = mode === 'straight' ? 'Έτοιμο — εμφανίζεται η ευθεία προσέγγιση προς το μονοπάτι.' : 'Το interface είναι έτοιμο· η εξωτερική μηχανή routing θα συνδεθεί στην επόμενη φάση.'; rbResultStatus.className = 'rb-status ok'; }
-    routeBuilderPanel?.classList.remove('open'); routeBuilderToggle?.classList.remove('open');
-  });
+  rbTrailSelect?.addEventListener('change', syncRouteCalculationState);
 
   shelterBtn?.addEventListener('click', () => {
     if (!shelterPanel) return;

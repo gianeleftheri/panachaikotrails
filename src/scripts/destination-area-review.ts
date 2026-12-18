@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import { API_URL, fallbackSpots, type RecreationSpot } from '../data/recreation-spots';
 import { REVIEW_CENTER, distanceKm, type GeoPoint } from '../lib/destination-area-review';
+import { spotKey, syncRouteCalculationState } from './route-selection';
 const runtime = window as typeof window & { __panachaikoMap?: L.Map };
 const start = () => {
   const map = runtime.__panachaikoMap;
@@ -14,15 +15,15 @@ const start = () => {
   const lat = document.getElementById('destinationLat') as HTMLInputElement;
   const lng = document.getElementById('destinationLng') as HTMLInputElement;
   const recreationSelect = document.getElementById('rbRecreationSelect') as HTMLSelectElement;
-  const calc = document.getElementById('rbCalcBtn') as HTMLButtonElement;
   const kindInputs = [...document.querySelectorAll<HTMLInputElement>('input[name="rbDestinationKind"]')];
   let kind = 'trail';
   let spots: RecreationSpot[] = fallbackSpots;
   const renderSpots = () => {
     const previous = recreationSelect.value;
     recreationSelect.replaceChildren(new Option('— Διάλεξε σημείο αναψυχής —', ''));
-    spots.forEach((spot,index) => recreationSelect.add(new Option(spot.title, String(index))));
+    spots.forEach(spot => recreationSelect.add(new Option(spot.title, spotKey(spot))));
     recreationSelect.value = previous;
+    if (kind === 'recreation' && previous && !recreationSelect.value) chooseRecreation();
   };
   renderSpots();
   void fetch(API_URL, {credentials:'omit',signal:AbortSignal.timeout(5000)}).then(r => r.ok ? r.json() : null).then(data => {
@@ -67,7 +68,7 @@ const start = () => {
       icon: L.divIcon({className:'destination-selected-marker',html:'<span aria-hidden="true">Π</span>',iconSize:[30,30],iconAnchor:[15,15]})
     }).addTo(map);
     status.hidden = true; status.textContent = '';
-    clearPlan(); calc.disabled = false;
+    clearPlan(); syncRouteCalculationState();
   });
   const clearPlan = () => document.dispatchEvent(new CustomEvent('panachaiko:destination-clear'));
   const setKind = (next: string) => {
@@ -82,14 +83,14 @@ const start = () => {
     lat.disabled = lng.disabled = kind === 'trail';
     document.getElementById('rbTrailHelp')!.hidden = kind !== 'trail';
     clearPlan();
-    calc.disabled = kind === 'trail' ? !trailSelect.value : true;
+    syncRouteCalculationState();
   };
   const chooseRecreation = () => {
     clearPlan(); stop();
-    const spot = recreationSelect.value === '' ? null : spots[Number(recreationSelect.value)];
+    const spot = spots.find(item => spotKey(item) === recreationSelect.value);
     lat.value = spot ? spot.lat.toFixed(6) : ''; lng.value = spot ? spot.lng.toFixed(6) : '';
     const outside = spot ? distanceKm(REVIEW_CENTER, [spot.lat, spot.lng]) - 12 : 0;
-    calc.disabled = !spot || outside > 0;
+    syncRouteCalculationState();
     notice.hidden = outside <= 0;
     if (outside > 0) notice.querySelector('span')!.textContent = `Το σημείο βρίσκεται εκτός ορίων κατά ${outside.toFixed(2)} χλμ.`;
   };
@@ -99,13 +100,13 @@ const start = () => {
   }));
   recreationSelect.addEventListener('change', chooseRecreation);
   trailSelect.addEventListener('change', () => { setKind('trail'); });
-  document.addEventListener('panachaiko:trail-selected', () => { if (kind !== 'trail') setKind('trail'); });
+  document.addEventListener('panachaiko:trail-selected', () => { setKind('trail'); });
   document.addEventListener('panachaiko:recreation-selected', event => {
     const spot = (event as CustomEvent<{spot:RecreationSpot}>).detail?.spot;
     if (!spot) return;
-    let index = spots.findIndex(item => Number(item.lat) === Number(spot.lat) && Number(item.lng) === Number(spot.lng));
-    if (index < 0) { spots.push(spot); renderSpots(); index = spots.length - 1; }
-    setKind('recreation'); recreationSelect.value = String(index); chooseRecreation();
+    const key = spotKey(spot);
+    if (!spots.some(item => spotKey(item) === key)) { spots.push(spot); renderSpots(); }
+    setKind('recreation'); recreationSelect.value = key; chooseRecreation();
   });
   document.addEventListener('panachaiko:navigation-start', () => {
     if (marker) { marker.remove(); marker = null; }
@@ -117,7 +118,8 @@ const start = () => {
     const previousLat = lat.value, previousLng = lng.value;
     setKind(kind);
     if (kind === 'recreation') chooseRecreation();
-    else if (kind === 'custom') { lat.value = previousLat; lng.value = previousLng; calc.disabled = !lat.value; }
+    else if (kind === 'custom') { lat.value = previousLat; lng.value = previousLng; }
+    window.setTimeout(syncRouteCalculationState, 0);
   });
   document.addEventListener('panachaiko:destination-pick-cancel', stop);
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { stop(); notice.hidden = true; } });

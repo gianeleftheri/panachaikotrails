@@ -104,12 +104,13 @@ const desktopLink = Astro.url.hostname === 'mb.panachaikotrails.gr' ? 'https://p
   const menu = document.getElementById('pt-menu')!;
   const roots = { home: document.getElementById('pt-mobile-news-home')!, all: document.getElementById('pt-mobile-news-all')! };
   const groupNames: Record<string,string> = { news:'Νέα', trails:'Διαδρομές', pois:'Σημεία ενδιαφέροντος', tips:'Συμβουλές', gear:'Εξοπλισμός' };
-  const cache = new Map<string,Promise<any[]>>();
+  const cache = new Map<string,{expires:number,promise:Promise<any[]>}>();
   function posts(category: string) {
-    if (!cache.has(category)) {
-      cache.set(category, fetch('/api/category-posts?category=' + encodeURIComponent(category)).then(async r=>{if(!r.ok)throw Error();const v=await r.json();if(!Array.isArray(v.items))throw Error();return v.items;}).catch(e=>{cache.delete(category);throw e;}));
-    }
-    return cache.get(category)!;
+    const cached=cache.get(category);
+    if(cached && cached.expires>Date.now())return cached.promise;
+    const promise=fetch('/api/category-posts?category=' + encodeURIComponent(category)).then(async r=>{if(!r.ok)throw Error();const v=await r.json();if(!Array.isArray(v.items))throw Error();return v.items;}).catch(e=>{if(cache.get(category)?.promise===promise)cache.delete(category);throw e;});
+    cache.set(category,{expires:Date.now()+30000,promise});
+    return promise;
   }
   async function render(root: HTMLElement, category: string, limit: number) {
     const token = (root.dataset.renderToken || '') + 'x';
@@ -129,7 +130,7 @@ const desktopLink = Astro.url.hostname === 'mb.panachaikotrails.gr' ? 'https://p
         const link=document.createElement('a');link.className='pt-mobile-btn pt-mobile-btn-paper';link.href='/article/'+item.id+'?view=mobile';link.textContent='Περισσότερα ↗';body.append(link);article.append(body);root.append(article);
       }
       if(!root.children.length)root.textContent='Δεν υπάρχουν ακόμη δημοσιευμένα άρθρα.';
-    }catch{if(root.dataset.renderToken===token)root.textContent='Τα άρθρα δεν είναι προσωρινά διαθέσιμα.';}
+    }catch{if(root.dataset.renderToken===token){root.textContent='Η σύνδεση με τη βάση των άρθρων δεν είναι προσωρινά διαθέσιμη.';const retry=document.createElement('button');retry.type='button';retry.className='pt-mobile-btn pt-mobile-btn-paper';retry.textContent='Ανανέωση';retry.addEventListener('click',()=>void render(root,category,limit));root.append(retry);}}
   }
   function showSection() {
     const h=location.hash;

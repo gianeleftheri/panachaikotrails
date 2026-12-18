@@ -1,5 +1,6 @@
 ---
 import TrailExplorer from '../components/TrailExplorer.astro';
+import { mobileView, mobileDomainRedirect } from '../lib/mobile-view';
 import { PRIVATE_PREVIEW_COOKIE, isPrivatePreviewCookieValid, privatePreviewSecret } from '../lib/private-preview';
 import { getPanachaikoSiteStatus } from '../lib/site-status';
 import '../styles/global.css';
@@ -7,6 +8,7 @@ import '../styles/front-end-refresh.css';
 import '../styles/map-home-theme.css';
 import '../styles/map-explorer.css';
 import '../styles/destination-area-review.css';
+import '../styles/mobile-map.css';
 
 export const prerender = false;
 
@@ -20,6 +22,9 @@ if (siteStatus.under_construction && !hasAccess) {
 
 Astro.response.headers.set('Cache-Control', 'no-store, max-age=0');
 const isPrivatePreview = siteStatus.under_construction && hasAccess;
+const mobile = mobileView(Astro);
+const destination = mobileDomainRedirect(Astro.url, process.env.PT_MOBILE_SUBDOMAIN_READY === 'true', mobile, siteStatus.under_construction);
+if (destination) return Astro.redirect(destination.href, 302);
 const title = isPrivatePreview ? 'Ιδιωτική προεπισκόπηση | Panachaiko Trails' : 'Panachaiko Trails | Χάρτης διαδρομών';
 ---
 
@@ -27,7 +32,7 @@ const title = isPrivatePreview ? 'Ιδιωτική προεπισκόπηση | 
 <html lang="el">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content={mobile ? "width=device-width, initial-scale=1, viewport-fit=cover" : "width=device-width, initial-scale=1"} />
     <meta name="robots" content={isPrivatePreview ? 'noindex,nofollow' : 'index,follow'} />
     <meta name="theme-color" content="#f4efe1" />
     <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
@@ -36,10 +41,12 @@ const title = isPrivatePreview ? 'Ιδιωτική προεπισκόπηση | 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    {mobile && <link rel="canonical" href="https://panachaikotrails.gr/map" />}
     <title>{title}</title>
   </head>
-  <body class="map-home-theme">
-    <TrailExplorer allowTrailSubmissions={siteStatus.public_trail_submissions} />
+  <body class:list={['map-home-theme', { 'pt-mobile-map': mobile }]}>
+
+    <TrailExplorer allowTrailSubmissions={siteStatus.public_trail_submissions} mobile={mobile} />
     {isPrivatePreview && (
       <aside class="preview-bar">
         <span><i></i> ΙΔΙΩΤΙΚΗ ΠΡΟΕΠΙΣΚΟΠΗΣΗ</span>

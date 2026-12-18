@@ -1,0 +1,122 @@
+---
+import { trailIcon } from '../lib/trail-icons';
+import '../styles/mobile-shell.css';
+const { active = 'home' } = Astro.props;
+const desktopLink = Astro.url.hostname === 'mb.panachaikotrails.gr' ? 'https://panachaikotrails.gr/?view=desktop' : '/?view=desktop';
+const links = [
+  { id: 'home', title: 'Αρχική', href: '/?view=mobile', icon: trailIcon('shelter') },
+  { id: 'map', title: 'Χάρτης', href: '/map?view=mobile', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16"/></svg>' },
+  { id: 'news', title: 'Νέα', href: '/?view=mobile#news', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>' },
+  { id: 'menu', title: 'Μενού', href: '/?view=mobile#menu', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>' }
+];
+---
+<div class="pt-mobile-header" data-mobile-header data-active={active}>
+  <div class="pt-mobile-head-row">
+    <a class="pt-mobile-brand" href="/?view=mobile" aria-label="Panachaiko Trails — Αρχική"><img src="/panachaiko-trails-logo.svg" alt="Panachaiko Trails" width="208" height="50" /></a>
+    <div class="pt-mobile-head-actions">
+      <button class="pt-mobile-square" type="button" data-mobile-open="search" aria-label="Αναζήτηση"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+      <button class="pt-mobile-square" type="button" data-mobile-open="accessibility" aria-label="Προσβασιμότητα"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="15" cy="5.5" r="2.5" fill="currentColor" stroke="none"/><path d="M15 10v9h8l3.5 6M15 14h7M10.5 15.5a8 8 0 1 0 10.8 10.8"/></svg></button>
+    </div>
+  </div>
+  <nav class="pt-mobile-tabs" aria-label="Κύρια πλοήγηση">
+    {links.map(link => <a class:list={['pt-mobile-tab', {active: link.id === active}]} data-mobile-tab={link.id} href={link.href} aria-current={link.id === active ? 'page' : undefined}><Fragment set:html={link.icon} /><span>{link.title}</span></a>)}
+  </nav>
+  <dialog class="pt-mobile-dialog" id="ptMobileSearch" aria-labelledby="ptMobileSearchTitle">
+    <div class="pt-mobile-dialog-head"><h2 id="ptMobileSearchTitle">Αναζήτηση</h2><button class="pt-mobile-square" type="button" data-mobile-close aria-label="Κλείσιμο">×</button></div>
+    <div class="pt-mobile-dialog-body">
+      <form class="pt-mobile-search" id="ptMobileSearchForm">
+        <label class="pt-mobile-sr" for="ptMobileQuery">Αναζήτηση διαδρομής, σημείου ή άρθρου</label>
+        <input id="ptMobileQuery" type="search" placeholder="Μονοπάτι, σημείο, άρθρο…" minlength="2" required autocomplete="off" />
+        <button type="submit" class="pt-mobile-btn">Εύρεση</button>
+      </form>
+      <p class="pt-mobile-muted" id="ptMobileSearchState" role="status">Πληκτρολογήστε τουλάχιστον δύο χαρακτήρες.</p>
+      <div id="ptMobileResults" class="pt-mobile-results"></div>
+    </div>
+  </dialog>
+  <dialog class="pt-mobile-dialog" id="ptMobileAccess" aria-labelledby="ptMobileAccessTitle">
+    <div class="pt-mobile-dialog-head"><h2 id="ptMobileAccessTitle">Προσβασιμότητα</h2><button class="pt-mobile-square" type="button" data-mobile-close aria-label="Κλείσιμο">×</button></div>
+    <div class="pt-mobile-dialog-body">
+      <p><strong>Μέγεθος γραμμάτων</strong></p>
+      <div class="pt-mobile-access"><button class="pt-mobile-btn" type="button" data-mobile-font="-1">A−</button><button class="pt-mobile-btn" type="button" data-mobile-font="0">100%</button><button class="pt-mobile-btn" type="button" data-mobile-font="1">A+</button></div>
+      <p class="pt-mobile-muted" id="ptMobileFontState" role="status"></p>
+      <a class="pt-mobile-btn pt-mobile-btn-paper" href={desktopLink}>Έκδοση υπολογιστή ↗</a>
+    </div>
+  </dialog>
+</div>
+<script>
+  const header = document.querySelector<HTMLElement>('[data-mobile-header]');
+  if (header) {
+    const search = document.getElementById('ptMobileSearch') as HTMLDialogElement;
+    const access = document.getElementById('ptMobileAccess') as HTMLDialogElement;
+    const input = document.getElementById('ptMobileQuery') as HTMLInputElement;
+    const form = document.getElementById('ptMobileSearchForm') as HTMLFormElement;
+    const state = document.getElementById('ptMobileSearchState')!;
+    const results = document.getElementById('ptMobileResults')!;
+    let request: AbortController | null = null;
+    let scale = 1;
+    try { scale = Math.min(1.25, Math.max(.875, Number(localStorage.getItem('pt-mobile-font') || 1) || 1)); } catch {}
+    const fontState = document.getElementById('ptMobileFontState')!;
+    const updateScale = () => {
+      document.documentElement.style.setProperty('--pt-mobile-scale', String(scale));
+      fontState.textContent = Math.round(scale * 100) + '%';
+      try { localStorage.setItem('pt-mobile-font', String(scale)); } catch {}
+    };
+    updateScale();
+    header.addEventListener('click', event => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button');
+      if (!button) return;
+      if (button.dataset.mobileOpen === 'search') { search.showModal(); input.focus(); }
+      if (button.dataset.mobileOpen === 'accessibility') access.showModal();
+      if (button.hasAttribute('data-mobile-close')) button.closest('dialog')?.close();
+      if (button.dataset.mobileFont !== undefined) {
+        const amount = Number(button.dataset.mobileFont);
+        scale = amount === 0 ? 1 : Math.max(.875, Math.min(1.25, Math.round((scale + .125 * amount) * 1000) / 1000));
+        updateScale();
+      }
+    });
+    search.addEventListener('close', () => request?.abort());
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      request?.abort();
+      const controller = new AbortController(); request = controller;
+      const query = input.value.trim().slice(0, 100);
+      if (query.length < 2) return;
+      state.textContent = 'Αναζήτηση…'; results.replaceChildren();
+      try {
+        const response = await fetch('/api/search?q=' + encodeURIComponent(query), { signal: controller.signal });
+        if (!response.ok) throw Error();
+        const payload = await response.json();
+        if (controller.signal.aborted) return;
+        const rows = Array.isArray(payload.results) ? payload.results : [];
+        for (const item of rows) {
+          if (typeof item.title !== 'string' || typeof item.href !== 'string') continue;
+          let url: URL;
+          try {
+            const postId = item.type === 'news' && /^news:\d+$/.test(item.id) ? String(item.id).slice(5) : null;
+            url = new URL(postId ? '/article/' + postId : item.href, location.origin);
+            if (url.origin !== location.origin || !/^\/(map|article\/\d+|)$/.test(url.pathname)) continue;
+          } catch { continue; }
+          url.searchParams.set('view', 'mobile');
+          const a = document.createElement('a'); a.href = url.pathname + url.search;
+          const name = document.createElement('strong'); name.textContent = item.title;
+          const desc = document.createElement('small'); desc.textContent = String(item.subtitle || '');
+          a.append(name, desc); results.append(a);
+        }
+        state.textContent = results.children.length ? results.children.length + ' αποτελέσματα' : 'Δεν βρέθηκαν αποτελέσματα.';
+      } catch {
+        if (!controller.signal.aborted) state.textContent = 'Η αναζήτηση δεν είναι προσωρινά διαθέσιμη.';
+      }
+    });
+    // Highlight the current section without a second copy of the homepage.
+    function syncTabs() {
+      const active = header!.dataset.active;
+      const selected = active === 'home' && location.hash.startsWith('#news') ? 'news' : active === 'home' && location.hash === '#menu' ? 'menu' : active;
+      header!.querySelectorAll<HTMLAnchorElement>('[data-mobile-tab]').forEach(a => {
+        const match = a.dataset.mobileTab === selected;
+        a.classList.toggle('active', match);
+        if (match) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
+    }
+    window.addEventListener('hashchange', syncTabs); syncTabs();
+  }
+</script>

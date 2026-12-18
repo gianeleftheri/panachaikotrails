@@ -2,13 +2,9 @@
 .pt-mobile-header,.pt-mobile-home,.pt-mobile-dialog{--pt-ink:#20221d;--pt-paper:#f4efe1;--pt-white:#fffdf6;--pt-green:#ced8b9;--pt-cyan:#b8d9d8;--pt-peach:#dbbea8;--pt-yellow:#ead694;--pt-blue:#bacbdc;--pt-orange:#ef641b;--pt-text:calc(16px * var(--pt-mobile-scale,1));color:var(--pt-ink);font:500 var(--pt-text)/1.45 Inter,Arial,sans-serif;box-sizing:border-box}
 .pt-mobile-header *,.pt-mobile-home *,.pt-mobile-dialog *{box-sizing:border-box}
 .pt-mobile-header{background:var(--pt-paper);position:sticky;top:0;z-index:100;border-bottom:2px solid var(--pt-ink);width:100%;padding-top:env(safe-area-inset-top,0px)}
-.pt-mobile-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;min-height:66px}
-.pt-mobile-brand{display:block;min-width:0;text-decoration:none}
-.pt-mobile-brand img{display:block;width:208px;max-width:100%;height:50px;object-fit:contain;object-position:left}
-.pt-mobile-head-actions{display:flex;gap:8px;flex-shrink:0}
 .pt-mobile-square{display:grid;place-items:center;min-height:44px;min-width:44px;border:2px solid var(--pt-ink);border-radius:2px;background:var(--pt-green);box-shadow:2px 2px 0 var(--pt-ink);padding:4px;color:var(--pt-ink);cursor:pointer;font:800 21px/1 Inter,Arial,sans-serif}
 .pt-mobile-square svg{width:24px;height:24px}
-.pt-mobile-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 12px 8px}
+.pt-mobile-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 12px}
 .pt-mobile-tab{background:var(--pt-white);color:var(--pt-ink);text-decoration:none;border:1.5px solid var(--pt-ink);border-radius:2px;min-height:54px;padding:4px 2px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:calc(12px * var(--pt-mobile-scale,1));font-weight:800;line-height:1.2}
 .pt-mobile-tab svg{width:23px;height:23px;--pt-icon-accent:currentColor}
 .pt-mobile-tab.active{background:var(--pt-green);box-shadow:inset 0 -4px 0 var(--pt-ink)}
@@ -43,7 +39,8 @@
 .pt-mobile-list strong{display:block;font-size:calc(16px * var(--pt-mobile-scale,1));line-height:1.3;overflow-wrap:anywhere}.pt-mobile-list small{display:block;color:#53564b;margin-top:3px;font-size:calc(13px * var(--pt-mobile-scale,1))}
 .pt-mobile-list .pt-mobile-code{color:#79330e;font-weight:800;flex:none;min-width:35px;font-size:.81em}
 .pt-mobile-weather-value{font-size:calc(36px * var(--pt-mobile-scale,1));font-weight:850;letter-spacing:-.05em}.pt-mobile-weather-metrics{margin:0}.pt-mobile-weather-metrics>div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #b5b2a4;padding:9px 0}.pt-mobile-weather-metrics dd{margin:0;font-weight:800;text-align:right}
+.pt-mobile-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 16px}.pt-mobile-menu-heading .pt-mobile-section-title{margin:0;min-width:0}.pt-mobile-menu-tools{display:flex;align-items:center;gap:8px;flex-shrink:0}.pt-mobile-menu-tools .pt-mobile-menu-action{min-width:44px;min-height:44px;width:44px;height:44px}.pt-mobile-menu-tools .pt-mobile-menu-action svg{width:22px;height:22px}
 .pt-mobile-menu-list{display:grid;gap:11px}.pt-mobile-menu-row{display:flex;align-items:center;gap:12px;min-height:62px;border:2px solid var(--pt-ink);background:var(--tile,var(--pt-white));box-shadow:3px 3px 0 var(--pt-ink);padding:11px;color:var(--pt-ink);font-weight:800;text-decoration:none}.pt-mobile-menu-row svg{width:28px;height:28px;flex:none}.pt-mobile-menu-row .pt-chevron{margin-left:auto}
-@media(max-width:350px){.pt-mobile-head-row{padding:7px 9px}.pt-mobile-brand img{width:176px}.pt-mobile-head-actions{gap:5px}.pt-mobile-tab{font-size:calc(11px * var(--pt-mobile-scale,1))}.pt-mobile-hero-logo{height:100px}}
+@media(max-width:350px){.pt-mobile-tabs{padding-inline:7px}.pt-mobile-tab{font-size:calc(11px * var(--pt-mobile-scale,1))}.pt-mobile-hero-logo{height:100px}}
 @media(min-width:561px){.pt-mobile-home{box-shadow:0 0 35px #20221d20}}
 @media(prefers-reduced-motion:reduce){.pt-mobile-header *,.pt-mobile-home *{scroll-behavior:auto!important;transition:none!important}}

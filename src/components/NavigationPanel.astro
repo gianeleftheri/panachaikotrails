@@ -56,14 +56,48 @@ import { trailIcon } from '../lib/trail-icons';
     <span class="nav-mobile-icon" set:html={trailIcon('compass')} />
     <span id="navMobileToggleLabel">Πλοήγηση</span>
   </button>
+  <button type="button" id="navMobileMapsBtn" aria-controls="navMobileMapsDialog" aria-haspopup="dialog" aria-expanded="false" aria-label="Επιλογή τύπου χάρτη">
+    <span class="nav-mobile-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 5 5-2 8 3 5-2v15l-5 2-8-3-5 2V5Z M8 3v15M16 6v15"/></svg></span>
+    <span>Χάρτες</span>
+  </button>
   <button type="button" id="navMobileFinishBtn" aria-label="Τερματισμός πλοήγησης και επαναφορά χάρτη">
     <span class="nav-mobile-icon nav-stop-icon" aria-hidden="true"><span></span></span>
     <span>Τερματισμός</span>
   </button>
 </div>
+<dialog id="navMobileMapsDialog" class="nav-maps-dialog" aria-labelledby="navMobileMapsTitle">
+  <header class="nav-maps-head">
+    <strong id="navMobileMapsTitle">Τύπος χάρτη</strong>
+    <button id="navMobileMapsClose" type="button" aria-label="Κλείσιμο επιλογής χάρτη">×</button>
+  </header>
+  <div class="nav-maps-options" role="group" aria-label="Διαθέσιμοι χάρτες">
+    <button type="button" data-nav-basemap="street" aria-pressed="false"><span>Δρόμοι</span><span class="nav-map-check" aria-hidden="true">✓</span></button>
+    <button type="button" data-nav-basemap="satellite" aria-pressed="false"><span>Δορυφόρος</span><span class="nav-map-check" aria-hidden="true">✓</span></button>
+    <button type="button" data-nav-basemap="terrain" aria-pressed="false"><span>Ανάγλυφο / έδαφος</span><span class="nav-map-check" aria-hidden="true">✓</span></button>
+    <button type="button" data-nav-basemap="3d" aria-pressed="false"><span>3D προβολή</span><span class="nav-map-check" aria-hidden="true">✓</span></button>
+  </div>
+</dialog>
 
 <style>
   .nav-mobile-dock{display:none}
+  .nav-maps-dialog:not([open]){display:none!important}
+  @media(max-width:760px){
+    :global(body.map-home-theme.pt-mobile-map.navigation-active #navMobileDock.nav-mobile-dock:not([hidden])){
+      grid-template-columns:minmax(0,1.05fr) minmax(0,.84fr) minmax(0,1.11fr)!important;gap:6px!important
+    }
+    :global(body.map-home-theme.pt-mobile-map.navigation-active #navMobileMapsBtn){background:#b8d9d8!important}
+    :global(body.map-home-theme.pt-mobile-map.navigation-active #navMobileDock #navMobileFinishBtn){font-size:clamp(10px,3vw,13px)!important}
+    .nav-maps-dialog{position:fixed;inset:auto 0 0;width:100%;max-width:none;box-sizing:border-box;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);overflow:auto;margin:0;padding:14px 14px calc(17px + env(safe-area-inset-bottom,0px));border:2px solid #20221d;border-radius:4px 4px 0 0;background:#f4efe1;color:#20221d;box-shadow:0 -4px 0 #20221d;font:700 16px/1.35 Inter,Arial,sans-serif}
+    .nav-maps-dialog::backdrop{background:#20221d66}
+    .nav-maps-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .nav-maps-head strong{font-size:calc(20px * var(--pt-mobile-scale,1))}
+    .nav-maps-head button{width:44px;height:44px;border:1px solid #20221d;border-radius:2px;background:#fffdf6;color:#20221d;font-size:26px;cursor:pointer;box-shadow:2px 2px 0 #20221d}
+    .nav-maps-options{display:grid;gap:8px}
+    .nav-maps-options button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;width:100%;padding:10px 12px;box-sizing:border-box;border:1px solid #20221d;border-radius:2px;background:#fffdf6;color:#20221d;font:700 calc(16px * var(--pt-mobile-scale,1))/1.35 Inter,Arial,sans-serif;text-align:left;cursor:pointer}
+    .nav-maps-options button[aria-pressed="true"]{background:#ced8b9;border:2px solid #20221d;box-shadow:inset 3px 0 #708256}
+    .nav-map-check{visibility:hidden;font-size:21px}
+    .nav-maps-options button[aria-pressed="true"] .nav-map-check{visibility:visible}
+  }
   .nav-hud{display:none;position:fixed;left:50%;bottom:22px;z-index:2200;transform:translateX(-50%);width:min(720px,calc(100vw - 28px));background:rgba(16,43,67,.96);border:1px solid var(--brass-solid);border-radius:12px;box-shadow:0 14px 46px rgba(0,0,0,.6);backdrop-filter:blur(16px);padding:12px 14px;color:var(--parchment)}
   .nav-hud.open{display:block}.nav-hud.off-route{border-color:#d9a441;box-shadow:0 0 0 2px rgba(217,164,65,.13),0 14px 46px rgba(0,0,0,.6)}.nav-hud.arrived{border-color:var(--moss)}
   .nav-hud-head{display:flex;align-items:center;gap:10px}.nav-back{width:36px;height:36px;border-radius:50%;border:1px solid var(--brass);background:rgba(255,255,255,.04);color:var(--parchment);cursor:pointer;font-size:20px}.nav-title-wrap{flex:1;min-width:0}.nav-kicker{font-size:9px;letter-spacing:.14em;color:var(--moss)}.nav-title{font:600 14px/1.25 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
@@ -269,6 +303,50 @@ import { trailIcon } from '../lib/trail-icons';
   const mobileFinish = document.getElementById('navMobileFinishBtn');
   const mobileViewport = window.matchMedia('(max-width:760px)');
   const isMobile = () => document.body.classList.contains('pt-mobile-map') && mobileViewport.matches;
+  const mobileMapsBtn = document.getElementById('navMobileMapsBtn') as HTMLButtonElement | null;
+  const mobileMapsDialog = document.getElementById('navMobileMapsDialog') as HTMLDialogElement | null;
+  const mobileMapOptions = Array.from(mobileMapsDialog?.querySelectorAll<HTMLButtonElement>('[data-nav-basemap]') ?? []);
+  const closeMobileMaps = () => { if (mobileMapsDialog?.open) mobileMapsDialog.close(); };
+  const syncMobileMapOptions = () => {
+    const is3d = Boolean(document.getElementById('view3dOverlay')?.classList.contains('open'));
+    const current = is3d ? '3d' : document.getElementById('map')?.dataset.basemap;
+    mobileMapOptions.forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.navBasemap === current));
+      button.disabled = button.dataset.navBasemap === '3d'
+        ? !btn3d
+        : !document.querySelector(`.basemap-control [data-basemap="${button.dataset.navBasemap}"]`);
+    });
+  };
+  mobileMapsBtn?.addEventListener('click', () => {
+    if (!isMobile() || !document.body.classList.contains('navigation-active') || !mobileMapsDialog || mobileMapsDialog.open) return;
+    syncMobileMapOptions();
+    mobileMapsDialog.showModal();
+    mobileMapsBtn.setAttribute('aria-expanded','true');
+    (mobileMapOptions.find(button => button.getAttribute('aria-pressed') === 'true' && !button.disabled)
+      ?? mobileMapOptions.find(button => !button.disabled))?.focus();
+  });
+  document.getElementById('navMobileMapsClose')?.addEventListener('click', closeMobileMaps);
+  mobileMapsDialog?.addEventListener('close', () => {
+    mobileMapsBtn?.setAttribute('aria-expanded','false');
+    if (isMobile() && document.body.classList.contains('navigation-active')) mobileMapsBtn?.focus({preventScroll:true});
+  });
+  // Escape closes this chooser, not the existing 3D map or navigation.
+  mobileMapsDialog?.addEventListener('keydown', event => { if (event.key === 'Escape') event.stopPropagation(); });
+  mobileMapOptions.forEach(button => button.addEventListener('click', () => {
+    if (!isMobile() || !document.body.classList.contains('navigation-active')) return;
+    const mode = button.dataset.navBasemap;
+    if (mode === '3d') {
+      if (!btn3d) return;
+      if (!document.getElementById('view3dOverlay')?.classList.contains('open')) btn3d.click();
+    } else {
+      const original = document.querySelector<HTMLButtonElement>(`.basemap-control [data-basemap="${mode}"]`);
+      if (!original) return;
+      if (document.getElementById('view3dOverlay')?.classList.contains('open')) btn2d?.click();
+      // Reuse the existing layer switch, preserving the route, GPS and following state.
+      original.click();
+    }
+    closeMobileMaps();
+  }));
   const hideBtn = document.getElementById('navHideBtn');
   const sizeBtn = document.getElementById('navSizeBtn');
   const dockBtn = document.getElementById('navDockBtn');
@@ -284,6 +362,7 @@ import { trailIcon } from '../lib/trail-icons';
     const active = document.body.classList.contains('navigation-active');
     const visible = Boolean(hud?.classList.contains('open'));
     if (mobileDock) mobileDock.hidden = !active || !isMobile();
+    if (!active || !isMobile()) closeMobileMaps();
     if (reopenBtn) reopenBtn.hidden = !active || visible || isMobile();
     if (hideBtn) {
       hideBtn.setAttribute('aria-label', isMobile() ? 'Ελαχιστοποίηση πλοήγησης' : 'Απόκρυψη κάρτας πλοήγησης');

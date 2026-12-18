@@ -86,13 +86,7 @@ const desktopLink = Astro.url.hostname === 'mb.panachaikotrails.gr' ? 'https://p
         <div id="pt-mobile-news-all"><p class="pt-mobile-muted" role="status">Φόρτωση άρθρων…</p></div>
       </section>
       <section id="pt-menu" hidden class="pt-mobile-content">
-        <div class="pt-mobile-menu-heading">
-          <h1 class="pt-mobile-section-title">Μενού</h1>
-          <div class="pt-mobile-menu-tools" data-mobile-menu-tools aria-label="Εργαλεία μενού">
-            <button class="pt-mobile-square pt-mobile-menu-action" type="button" data-mobile-open="search" aria-haspopup="dialog" aria-controls="ptMobileSearch" title="Αναζήτηση" aria-label="Αναζήτηση"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
-            <button class="pt-mobile-square pt-mobile-menu-action" type="button" data-mobile-open="accessibility" aria-haspopup="dialog" aria-controls="ptMobileAccess" title="Προσβασιμότητα" aria-label="Προσβασιμότητα"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="15" cy="5.5" r="2.5" fill="currentColor" stroke="none"/><path d="M15 10v9h8l3.5 6M15 14h7M10.5 15.5a8 8 0 1 0 10.8 10.8"/></svg></button>
-          </div>
-        </div>
+        <h1 class="pt-mobile-section-title">Μενού</h1>
         <nav class="pt-mobile-menu-list" aria-label="Όλες οι λειτουργίες">
           {menu.map(item=><a class="pt-mobile-menu-row" style={'--tile:'+item.color} href={'/map?view=mobile&panel='+item.panel}><Fragment set:html={trailIcon(item.icon)}/><span>{item.title}</span><span class="pt-chevron">›</span></a>)}
           {allowTrailSubmissions && <a class="pt-mobile-menu-row" href="https://cms.panachaikotrails.gr/?pt_action=submit_trail">Πρόσθεσε το δικό σου μονοπάτι <span class="pt-chevron">↗</span></a>}

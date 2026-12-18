@@ -13,6 +13,8 @@ const links = [
 <div class="pt-mobile-header" data-mobile-header data-active={active}>
   <nav class="pt-mobile-tabs" aria-label="Κύρια πλοήγηση">
     {links.map(link => <a class:list={['pt-mobile-tab', {active: link.id === active}]} data-mobile-tab={link.id} href={link.href} aria-current={link.id === active ? 'page' : undefined}><Fragment set:html={link.icon} /><span>{link.title}</span></a>)}
+    <button class="pt-mobile-tab pt-mobile-utility" type="button" data-mobile-open="search" aria-haspopup="dialog" aria-controls="ptMobileSearch" title="Αναζήτηση" aria-label="Αναζήτηση"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+    <button class="pt-mobile-tab pt-mobile-utility" type="button" data-mobile-open="accessibility" aria-haspopup="dialog" aria-controls="ptMobileAccess" title="Προσβασιμότητα" aria-label="Προσβασιμότητα"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="15" cy="5.5" r="2.5" fill="currentColor" stroke="none"/><path d="M15 10v9h8l3.5 6M15 14h7M10.5 15.5a8 8 0 1 0 10.8 10.8"/></svg></button>
   </nav>
   <dialog class="pt-mobile-dialog" id="ptMobileSearch" aria-labelledby="ptMobileSearchTitle">
     <div class="pt-mobile-dialog-head"><h2 id="ptMobileSearchTitle">Αναζήτηση</h2><button class="pt-mobile-square" type="button" data-mobile-close aria-label="Κλείσιμο">×</button></div>
@@ -55,9 +57,9 @@ const links = [
       try { localStorage.setItem('pt-mobile-font', String(scale)); } catch {}
     };
     updateScale();
-    document.addEventListener('click', event => {
+    header.addEventListener('click', event => {
       const button = (event.target as Element).closest<HTMLButtonElement>('button');
-      if (!button || (!header.contains(button) && !button.closest('[data-mobile-menu-tools]'))) return;
+      if (!button) return;
       if (button.dataset.mobileOpen === 'search') { search.showModal(); input.focus(); }
       if (button.dataset.mobileOpen === 'accessibility') access.showModal();
       if (button.hasAttribute('data-mobile-close')) button.closest('dialog')?.close();

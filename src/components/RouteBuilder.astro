@@ -4,33 +4,69 @@ import { trailIcon } from '../lib/trail-icons';
 <section class="route-builder-panel" id="routeBuilderPanel" aria-label="Σχεδιασμός πεζοπορικής διαδρομής">
   <div class="rb-title" title="Σύρετε για μετακίνηση"><span>Διαδρομή</span><button id="mobileRouteExpand" class="mobile-route-expand" hidden type="button" aria-expanded="false" aria-label="Πλήρης οθόνη">⤢</button><button id="rbCloseBtn" type="button" aria-label="Κλείσιμο παραθύρου διαδρομής" title="Κλείσιμο">×</button></div>
 
-  <div class="rb-step">
-    <div class="rb-step-label"><span class="rb-step-num">1</span>Αφετηρία</div>
-    <button class="rb-gps-btn" id="rbGpsBtn" type="button"><span set:html={trailIcon('pin')} />Χρήση της θέσης μου (GPS)</button>
-    <div class="rb-status" id="rbGpsStatus" role="status" aria-live="polite"></div>
-  </div>
+  <nav class="rb-wizard-only rb-wizard-progress" aria-label="Βήματα σχεδιασμού διαδρομής">
+    <button type="button" data-rb-go="1" aria-current="step"><span class="rb-progress-number">1</span><span>Αφετηρία</span></button>
+    <button type="button" data-rb-go="2"><span class="rb-progress-number">2</span><span>Προορισμός</span></button>
+    <button type="button" data-rb-go="3"><span class="rb-progress-number">3</span><span>Διαδρομή</span></button>
+  </nav>
 
-  <div class="rb-step">
-    <div class="rb-step-label"><span class="rb-step-num">2</span>Προορισμός</div>
-    <div id="destinationAreaReview" class="rb-map-destination" data-kind="trail">
-      <label class="rb-destination-choice"><input type="radio" name="rbDestinationKind" value="trail" checked />Μονοπάτι</label>
-      <select class="rb-select" id="rbTrailSelect"><option value="">— Διάλεξε μονοπάτι —</option></select>
-      <div class="rb-help" id="rbTrailHelp">GPS → καταχωρημένη αρχή → τέλος μονοπατιού.</div>
-      <label class="rb-destination-choice"><input type="radio" name="rbDestinationKind" value="recreation" />Σημείο αναψυχής</label>
-      <select class="rb-select" id="rbRecreationSelect" disabled><option value="">— Διάλεξε σημείο αναψυχής —</option></select>
-      <label class="rb-destination-choice"><input type="radio" name="rbDestinationKind" value="custom" />Δικό μου σημείο ενδιαφέροντος</label>
-      <div class="area-review-actions"><button type="button" id="areaReviewFit" disabled>Όρια 12 χλμ.</button><button type="button" id="areaReviewPick" aria-pressed="false" disabled>Επιλογή στον χάρτη</button></div>
-      <div class="rb-coordinates"><label>Γεωγραφικό πλάτος<input class="rb-select" id="destinationLat" readonly disabled /></label><label>Γεωγραφικό μήκος<input class="rb-select" id="destinationLng" readonly disabled /></label></div>
+  <div class="rb-wizard-content">
+    <div class="rb-step" data-rb-step="1">
+      <div class="rb-step-label"><span class="rb-step-num">1</span>Αφετηρία</div>
+      <h2 class="rb-wizard-only rb-wizard-heading" tabindex="-1">Από πού ξεκινάς;</h2>
+      <div class="rb-origin-card">
+        <button class="rb-gps-btn" id="rbGpsBtn" type="button"><span set:html={trailIcon('pin')} />Χρήση της θέσης μου (GPS)</button>
+        <div class="rb-status" id="rbGpsStatus" role="status" aria-live="polite"></div>
+        <p id="rbWizardGpsNote" class="rb-wizard-only rb-wizard-note">Εντόπισε τη θέση σου τώρα ή συνέχισε. Θα ζητηθεί πρόσβαση στο GPS κατά τον υπολογισμό.</p>
+      </div>
+    </div>
+
+    <div class="rb-step" data-rb-step="2">
+      <div class="rb-step-label"><span class="rb-step-num">2</span>Προορισμός</div>
+      <h2 class="rb-wizard-only rb-wizard-heading" tabindex="-1">Πού θέλεις να πας;</h2>
+      <div id="destinationAreaReview" class="rb-map-destination" data-kind="trail">
+        <label class="rb-destination-choice"><input type="radio" name="rbDestinationKind" value="trail" checked /><span class="rb-wizard-only rb-kind-icon" set:html={trailIcon('hike')} /><span>Μονοπάτι</span></label>
+        <select class="rb-select" id="rbTrailSelect" aria-label="Επιλογή μονοπατιού"><option value="">— Διάλεξε μονοπάτι —</option></select>
+        <div class="rb-help" id="rbTrailHelp">GPS → καταχωρημένη αρχή → τέλος μονοπατιού.</div>
+        <label class="rb-destination-choice"><input type="radio" name="rbDestinationKind" value="recreation" /><span class="rb-wizard-only rb-kind-icon" set:html={trailIcon('rest')} /><span>Σημείο αναψυχής</span></label>
+        <select class="rb-select" id="rbRecreationSelect" aria-label="Επιλογή σημείου αναψυχής" disabled><option value="">— Διάλεξε σημείο αναψυχής —</option></select>
+        <label class="rb-destination-choice"><input type="radio" name="rbDestinationKind" value="custom" /><span class="rb-wizard-only rb-kind-icon" set:html={trailIcon('pin')} /><span>Δικό μου σημείο<span class="rb-desktop-label"> ενδιαφέροντος</span></span></label>
+        <div class="rb-wizard-only rb-wizard-list-area">
+          <p id="rbWizardSelected" class="rb-wizard-selected" role="status" hidden></p>
+          <label for="rbDestinationSearch" class="rb-search-label">Αναζήτηση προορισμού</label>
+          <input type="search" id="rbDestinationSearch" placeholder="Όνομα ή κωδικός…" autocomplete="off" />
+          <div id="rbDestinationCards" class="rb-destination-cards" aria-label="Διαθέσιμοι προορισμοί"></div>
+          <p id="rbDestinationEmpty" class="rb-wizard-note" hidden>Δεν βρέθηκαν αποτελέσματα.</p>
+        </div>
+        <div class="area-review-actions"><button type="button" id="areaReviewFit" disabled>Όρια 12 χλμ.</button><button type="button" id="areaReviewPick" aria-pressed="false" disabled>Επιλογή στον χάρτη</button></div>
+        <div class="rb-coordinates"><label>Γεωγραφικό πλάτος<input class="rb-select" id="destinationLat" readonly disabled /></label><label>Γεωγραφικό μήκος<input class="rb-select" id="destinationLng" readonly disabled /></label></div>
+      </div>
+    </div>
+
+    <div class="rb-review-step" data-rb-step="3">
+      <h2 class="rb-wizard-only rb-wizard-heading" tabindex="-1">Έλεγχος διαδρομής</h2>
+      <div class="rb-wizard-only rb-summary-card">
+        <button type="button" data-rb-go="1" class="rb-summary-row"><span class="rb-summary-icon" set:html={trailIcon('pin')} /><span><small>Αφετηρία</small><strong id="rbSummaryOrigin">Η θέση μου (GPS)</strong></span><span class="rb-edit">Αλλαγή</span></button>
+        <button type="button" data-rb-go="2" class="rb-summary-row"><span class="rb-summary-icon" set:html={trailIcon('hike')} /><span><small>Προορισμός</small><strong id="rbSummaryDestination">Δεν έχει επιλεγεί</strong></span><span class="rb-edit">Αλλαγή</span></button>
+      </div>
+      <input type="hidden" name="rbMode" value="ors" />
+      <button class="rb-calc-btn" id="rbCalcBtn" type="button" disabled>Υπολογισμός διαδρομής</button>
+      <div class="rb-status" id="rbResultStatus" role="status" aria-live="polite"></div>
+      <button class="rb-wizard-only rb-map-preview" id="rbWizardMapPreview" type="button" hidden><span set:html={trailIcon('compass')} />Προβολή στον χάρτη</button>
     </div>
   </div>
 
-  <input type="hidden" name="rbMode" value="ors" />
-
-  <button class="rb-calc-btn" id="rbCalcBtn" type="button" disabled>Υπολογισμός διαδρομής</button>
-  <div class="rb-status" id="rbResultStatus" role="status" aria-live="polite"></div>
+  <div class="rb-wizard-only rb-wizard-footer">
+    <button type="button" id="rbWizardBack">‹ Πίσω</button>
+    <button type="button" id="rbWizardNext">Συνέχεια ›</button>
+  </div>
+  <template id="rbTrailCardIcon"><span set:html={trailIcon('hike')} /></template>
+  <template id="rbRecreationCardIcon"><span set:html={trailIcon('rest')} /></template>
 </section>
+<button type="button" class="rb-wizard-return" id="rbWizardReturn" hidden><span set:html={trailIcon('compass')} /> Επιστροφή στη διαδρομή</button>
 
 <style>
+  .rb-wizard-only,.rb-wizard-return{display:none}.rb-wizard-content,.rb-review-step{display:contents}
   .rb-title{display:flex;align-items:center;justify-content:space-between;gap:12px}.rb-title button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--brass);background:transparent;color:inherit;font-size:26px;line-height:1;cursor:pointer}
   .route-builder-panel{z-index:1200!important;pointer-events:auto!important}
   .rb-destination-choice{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-weight:700;font-size:12px}.rb-destination-choice input{accent-color:var(--rust);width:18px;height:18px}.rb-select:disabled,.area-review-actions button:disabled{opacity:.45;cursor:not-allowed}

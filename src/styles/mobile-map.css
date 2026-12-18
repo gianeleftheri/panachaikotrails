@@ -85,3 +85,82 @@ body.map-home-theme.pt-mobile-map .mobile-route-expand{display:inline-grid;place
   body.map-home-theme.pt-mobile-map #mapExplorerPanel:not([data-size="full"]){inset:var(--pt-head-h) 0 var(--pt-tools-h) auto!important;height:auto!important;max-height:none!important;width:min(350px,100%)!important}
 }
 @media(min-width:761px){body.map-home-theme.pt-mobile-map .trail-app .topbar{height:auto!important;min-height:118px!important;flex-wrap:wrap!important}body.map-home-theme.pt-mobile-map .trail-app .topbar .pt-mobile-header{display:none!important}}
+
+/* Mobile route wizard: identical paper, ink and colored controls as the map. */
+@media(max-width:760px){
+  body.map-home-theme.pt-mobile-map #routeBuilderPanel[data-wizard-active="true"].open{
+    display:flex!important;flex-direction:column;gap:12px;box-sizing:border-box;overflow:hidden!important;
+    padding:12px 14px calc(13px + env(safe-area-inset-bottom,0px))!important;
+  }
+  body.map-home-theme.pt-mobile-map #routeBuilderPanel[data-wizard-active="true"].pt-sheet-full{
+    padding-top:calc(10px + env(safe-area-inset-top,0px))!important;
+  }
+  #routeBuilderPanel[data-wizard-active="true"] .rb-title{margin:0;flex:none;position:static!important;padding:0!important}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-wizard-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:none}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-wizard-progress button{min-height:54px;padding:5px 2px;display:grid;place-items:center;gap:2px;border:1px solid #20221d;background:#fffdf6;color:#20221d;font:700 clamp(11px,3.2vw,14px)/1.2 Inter,Arial,sans-serif;cursor:pointer;border-radius:2px}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-wizard-progress button[aria-current="step"]{background:#ced8b9;box-shadow:inset 0 -4px #20221d;border-width:2px}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-progress-number{display:grid;place-items:center;width:22px;height:22px;border:1px solid #20221d;border-radius:50%;font-weight:800;font-size:12px;background:#fffdf6}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-wizard-content{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 5px}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-step{margin:0}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-step-label{display:none}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-wizard-heading{display:block;font:800 calc(21px * var(--pt-mobile-scale,1))/1.25 Inter,Arial,sans-serif;margin:3px 0 14px;color:#20221d;outline:none}
+  #routeBuilderPanel[data-wizard-active="true"][data-wizard-step="1"] [data-rb-step]:not([data-rb-step="1"]),
+  #routeBuilderPanel[data-wizard-active="true"][data-wizard-step="2"] [data-rb-step]:not([data-rb-step="2"]),
+  #routeBuilderPanel[data-wizard-active="true"][data-wizard-step="3"] [data-rb-step]:not([data-rb-step="3"]){display:none!important}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-review-step{display:block}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-origin-card{border:2px solid #20221d;background:#fffdf6;padding:14px;box-shadow:3px 3px 0 #20221d}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-gps-btn{min-height:58px!important;background:#ead694!important;color:#20221d!important;box-shadow:2px 2px 0 #20221d!important;justify-content:center;text-align:center}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-gps-btn.active{background:#ced8b9!important}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-wizard-note{display:block;margin:10px 0 0;color:#53564b;font:400 calc(14px * var(--pt-mobile-scale,1))/1.5 Inter,Arial,sans-serif}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-map-destination{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:stretch}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-choice{position:relative;order:-1;display:grid;grid-template-rows:28px auto;align-content:center;justify-items:center;gap:5px;min-height:83px;margin:0;padding:7px 3px;border:1px solid #20221d;background:#fffdf6;color:#20221d;font:700 clamp(12px,3.3vw,15px)/1.22 Inter,Arial,sans-serif;text-align:center;cursor:pointer;border-radius:2px}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-choice input{position:absolute;opacity:0;width:1px;height:1px}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-kind-icon{display:grid;place-items:center;color:#20221d;--pt-icon-accent:#20221d}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-choice:has(input:checked){box-shadow:inset 0 -4px #20221d;border:2px solid #20221d;background:#ced8b9}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-choice:has(input[value="recreation"]:checked){background:#b8d9d8}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-choice:has(input[value="custom"]:checked){background:#ead694}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-choice:focus-within{outline:2px solid #a83e0c;outline-offset:2px}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-desktop-label,#routeBuilderPanel[data-wizard-active="true"] #rbTrailSelect,#routeBuilderPanel[data-wizard-active="true"] #rbRecreationSelect{display:none!important}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-map-destination>:not(.rb-destination-choice){grid-column:1/-1}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-wizard-list-area{display:block;min-width:0}
+  #routeBuilderPanel[data-wizard-active="true"] [data-kind="custom"] .rb-wizard-list-area{display:none!important}
+  #routeBuilderPanel[data-wizard-active="true"] [data-kind]:not([data-kind="custom"]) :is(.area-review-actions,.rb-coordinates){display:none!important}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-search-label{display:block;margin:5px 0 6px;font-weight:700;font-size:14px;color:#20221d}
+  #routeBuilderPanel[data-wizard-active="true"] #rbDestinationSearch{display:block;box-sizing:border-box;width:100%;border:1px solid #20221d;border-radius:2px;min-height:48px;padding:9px 10px;background:#fffdf6;color:#20221d;font-size:16px;margin-bottom:10px}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-cards{display:grid;gap:7px}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-card{display:grid;grid-template-columns:38px minmax(0,1fr) 22px;gap:9px;align-items:center;text-align:left;width:100%;min-height:66px;padding:9px;border:1px solid #20221d;background:#fffdf6;color:#20221d;border-radius:2px;cursor:pointer;font:700 max(16px,calc(16px * var(--pt-mobile-scale,1)))/1.35 Inter,Arial,sans-serif}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-card>span:first-child{width:36px;height:36px;display:grid;place-items:center;border:1px solid #20221d;background:#ced8b9;--pt-icon-accent:#20221d}
+  #routeBuilderPanel[data-wizard-active="true"] [data-kind="recreation"] .rb-destination-card>span:first-child{background:#b8d9d8}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-card[aria-pressed="true"]{background:#e3e8d8;border:2px solid #20221d;box-shadow:inset 3px 0 #708256}
+  #routeBuilderPanel[data-wizard-active="true"] [data-kind="recreation"] .rb-destination-card[aria-pressed="true"]{background:#dceae5;box-shadow:inset 3px 0 #658d8b}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-check{visibility:hidden;text-align:center;font-size:20px}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-destination-card[aria-pressed="true"] .rb-destination-check{visibility:visible}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-summary-card{display:grid;gap:1px;margin:0 0 16px;border:2px solid #20221d;background:#20221d;box-shadow:3px 3px 0 #20221d}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-summary-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:68px;padding:10px;text-align:left;border:0;background:#fffdf6;color:#20221d;cursor:pointer}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-summary-row small{display:block;font:500 13px/1.3 Inter,Arial,sans-serif;color:#53564b}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-summary-row strong{display:block;font:700 calc(16px * var(--pt-mobile-scale,1))/1.35 Inter,Arial,sans-serif;overflow-wrap:anywhere}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-edit{color:#79330e;font:700 12px/1.3 Inter,Arial,sans-serif}
+  #routeBuilderPanel[data-wizard-active="true"] #rbResultStatus:not(:empty){border:1px solid #20221d;background:#fffdf6;padding:11px;margin:12px 0;white-space:normal}
+  #routeBuilderPanel[data-wizard-active="true"] #rbStartNavBtn{margin:10px 0!important}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-wizard-footer{display:flex;align-items:stretch;gap:9px;flex:none;padding-top:10px;border-top:1px solid #20221d;background:#f4efe1}
+  #routeBuilderPanel[data-wizard-active="true"] :is(.rb-wizard-footer button,.rb-map-preview){min-height:52px;font:700 max(16px,calc(16px * var(--pt-mobile-scale,1)))/1.25 Inter,Arial,sans-serif;border:1px solid #20221d;border-radius:2px;color:#20221d;background:#fffdf6;padding:8px 12px;box-shadow:2px 2px 0 #20221d;cursor:pointer}
+  #routeBuilderPanel[data-wizard-active="true"] #rbWizardNext{flex:1;background:#ced8b9}
+  #routeBuilderPanel[data-wizard-active="true"] #rbWizardBack:disabled,#routeBuilderPanel[data-wizard-active="true"] #rbWizardNext:disabled{opacity:.5;box-shadow:none;cursor:not-allowed}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-map-preview{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;background:#b8d9d8}
+  #routeBuilderPanel[data-wizard-active="true"] [hidden]{display:none!important}
+  #routeBuilderPanel[data-wizard-active="true"] .area-review-actions button{min-height:49px;font-size:14px}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-coordinates{margin:0}
+}
+
+@media(max-width:760px){
+  #routeBuilderPanel[data-wizard-active="true"] .rb-review-step{display:flex;flex-direction:column}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-summary-card{order:1}
+  #routeBuilderPanel[data-wizard-active="true"] #rbCalcBtn{order:2}
+  #routeBuilderPanel[data-wizard-active="true"] #rbResultStatus{order:3}
+  #routeBuilderPanel[data-wizard-active="true"] #rbStartNavBtn{order:4}
+  #routeBuilderPanel[data-wizard-active="true"] #rbWizardMapPreview{order:5}
+  #routeBuilderPanel[data-wizard-active="true"] .rb-wizard-selected{font:700 calc(14px * var(--pt-mobile-scale,1))/1.4 Inter,Arial,sans-serif;background:#e3e8d8;border:1px solid #708256;margin:3px 0 9px;padding:8px;overflow-wrap:anywhere;color:#20221d}
+  #routeBuilderPanel[data-wizard-active="true"] [data-kind="recreation"] .rb-wizard-selected{background:#dceae5;border-color:#658d8b}
+  body.map-home-theme.pt-mobile-map #rbWizardReturn:not([hidden]){display:flex!important;align-items:center;justify-content:center;gap:8px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--pt-tools-h) + 10px);z-index:4251;white-space:nowrap;max-width:calc(100vw - 24px);min-height:48px;padding:8px 14px;border:2px solid #20221d;border-radius:2px;background:#ced8b9;box-shadow:3px 3px 0 #20221d;color:#20221d;font:700 15px/1.2 Inter,Arial,sans-serif;cursor:pointer}
+  body.navigation-active #rbWizardReturn{display:none!important}
+}

@@ -1,0 +1,154 @@
+---
+import MobileHeader from './MobileHeader.astro';
+import { trailIcon } from '../lib/trail-icons';
+import { loadInitialTrails, normalizeApiResponse } from '../scripts/trail-data';
+import { API_URL as recreationApiUrl, fallbackSpots } from '../data/recreation-spots';
+let collection = loadInitialTrails();
+let recreation = fallbackSpots;
+let source = 'Αποθηκευμένα δεδομένα';
+await Promise.all([
+  (async()=>{try{const r=await fetch(import.meta.env.PUBLIC_TRAILS_API_URL || 'https://cms.panachaikotrails.gr/?rest_route=/panachaiko/v1/trails',{signal:AbortSignal.timeout(4000)});if(r.ok){const normalized=normalizeApiResponse(await r.json());if(normalized){collection=normalized;source='Δεδομένα από το CMS';}}}catch{}})(),
+  (async()=>{try{const r=await fetch(recreationApiUrl,{signal:AbortSignal.timeout(4000)});if(r.ok){const data=await r.json();if(Array.isArray(data)&&data.length)recreation=data.filter(item=>item&&Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lng)));}}catch{}})()
+]);
+const trails = Object.entries(collection).sort(([a],[b])=>a.localeCompare(b,'el',{numeric:true}));
+const km = trails.reduce((sum,[,t])=>sum+(Number.isFinite(t.length_km)&&t.length_km>0?t.length_km:0),0);
+const format = (n: number) => n.toLocaleString('el-GR',{maximumFractionDigits:1});
+const tiles = [
+ { title:'Διαδρομές', color:'#ced8b9', icon:'hike', panel:'trails' },
+ { title:'Σημεία ενδιαφέροντος', color:'#b8d9d8', icon:'rest', panel:'recreation' },
+ { title:'Σχεδιασμός διαδρομής', color:'#dbbea8', icon:'compass', panel:'builder' },
+ { title:'Καταφύγια', color:'#ead694', icon:'shelter', panel:'shelter' },
+] as const;
+const menu = [...tiles,{ title:'Η θέση μου (GPS)',color:'#ead694',icon:'pin',panel:'gps' },{title:'Χάρτες 2D και 3D',color:'#bacbdc',icon:'mountain',panel:'layers'},{title:'SOS – Βοήθεια',color:'#f2c6c3',icon:'pin',panel:'sos'}] as const;
+const { allowTrailSubmissions = false } = Astro.props;
+const desktopLink = Astro.url.hostname === 'mb.panachaikotrails.gr' ? 'https://panachaikotrails.gr/?view=desktop' : '/?view=desktop';
+---
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4efe1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="canonical" href="https://panachaikotrails.gr/" />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <title>Panachaiko Trails — Χάρτης και μονοπάτια</title>
+</head>
+<body class="pt-mobile-page">
+  <div class="pt-mobile-home">
+    <MobileHeader active="home" />
+    <main>
+      <section id="pt-home">
+        <div class="pt-mobile-hero">
+          <img class="pt-mobile-hero-logo" src="/panachaiko-trails-logo.svg" alt="Panachaiko Trails"/>
+          <div class="pt-mobile-hero-stats" aria-label="Ο χάρτης σε αριθμούς">
+            <div><strong>{format(trails.length)}</strong><span>Σύνολο διαδρομών</span></div>
+            <div><strong>{format(km)} km</strong><span>Συνολικά χιλιόμετρα</span></div>
+          </div>
+          <a class="pt-mobile-btn" href="/map?view=mobile"><Fragment set:html={trailIcon('hike')}/> ΒΡΕΣ ΤΗ ΔΙΑΔΡΟΜΗ ΣΟΥ ↗</a>
+        </div>
+        <div class="pt-mobile-content">
+          <nav class="pt-mobile-grid" aria-label="Λειτουργίες χάρτη">
+            {tiles.map(item=><a class="pt-mobile-tile" style={'--tile:'+item.color} href={'/map?view=mobile&panel='+item.panel}><Fragment set:html={trailIcon(item.icon)}/><div class="pt-mobile-tile-label"><span>{item.title}</span><b aria-hidden="true">↗</b></div></a>)}
+          </nav>
+          <h2 class="pt-mobile-section-title">Νέα</h2>
+          <div id="pt-mobile-news-home"><p class="pt-mobile-muted" role="status">Φόρτωση άρθρων…</p></div>
+          <a class="pt-mobile-btn pt-mobile-btn-paper" href="#news">Όλα τα νέα ↗</a>
+          <h2 class="pt-mobile-section-title" id="weather">Καιρός</h2>
+          {([{key:'panachaiko',title:'Παναχαϊκό',color:'#ead694'},{key:'patra',title:'Πάτρα',color:'#b8d9d8'}] as const).map(s=><section class="pt-mobile-card" style={'--section:'+s.color}><div class="pt-mobile-card-head"><h2>Καιρός {s.title}</h2><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg></div><div class="pt-mobile-card-body" data-mobile-weather={s.key} aria-live="polite"><p class="pt-mobile-muted">Φόρτωση μετρήσεων…</p></div></section>)}
+          <section class="pt-mobile-card">
+            <div class="pt-mobile-card-head"><h2>Μονοπάτια</h2><Fragment set:html={trailIcon('hike')}/></div>
+            <div class="pt-mobile-card-body"><div class="pt-mobile-list">{trails.map(([code,t])=><a href={'/map?view=mobile&trail='+encodeURIComponent(code)} style={'--route-color:'+t.color}><span class="pt-mobile-code">{code}</span><div><strong>{t.name}</strong><small>{format(t.length_km)} km · {t.existing?'Υφιστάμενη':'Υπό διερεύνηση / σχεδιαζόμενη'}</small></div><span aria-hidden="true" style="margin-left:auto">›</span></a>)}</div><p class="pt-mobile-muted" style="margin-top:12px">{source} · {recreation.length} σημεία αναψυχής</p></div>
+          </section>
+        </div>
+      </section>
+      <section id="pt-news" hidden class="pt-mobile-content">
+        <h1 class="pt-mobile-section-title">Νέα &amp; άρθρα</h1>
+        <div class="pt-mobile-menu-list" style="margin-bottom:20px">
+          <a class="pt-mobile-menu-row" href="#news">Νέα <span class="pt-chevron">›</span></a>
+          <a class="pt-mobile-menu-row" href="#news-trails" style="--tile:#ced8b9">Άρθρα διαδρομών <span class="pt-chevron">›</span></a>
+          <a class="pt-mobile-menu-row" href="#news-pois" style="--tile:#b8d9d8">Σημεία ενδιαφέροντος <span class="pt-chevron">›</span></a>
+          <a class="pt-mobile-menu-row" href="#news-tips" style="--tile:#dbbea8">Συμβουλές <span class="pt-chevron">›</span></a>
+          <a class="pt-mobile-menu-row" href="#news-gear" style="--tile:#bacbdc">Εξοπλισμός <span class="pt-chevron">›</span></a>
+        </div>
+        <div id="pt-mobile-news-all"><p class="pt-mobile-muted" role="status">Φόρτωση άρθρων…</p></div>
+      </section>
+      <section id="pt-menu" hidden class="pt-mobile-content">
+        <h1 class="pt-mobile-section-title">Μενού</h1>
+        <nav class="pt-mobile-menu-list" aria-label="Όλες οι λειτουργίες">
+          {menu.map(item=><a class="pt-mobile-menu-row" style={'--tile:'+item.color} href={'/map?view=mobile&panel='+item.panel}><Fragment set:html={trailIcon(item.icon)}/><span>{item.title}</span><span class="pt-chevron">›</span></a>)}
+          {allowTrailSubmissions && <a class="pt-mobile-menu-row" href="https://cms.panachaikotrails.gr/?pt_action=submit_trail">Πρόσθεσε το δικό σου μονοπάτι <span class="pt-chevron">↗</span></a>}
+          <a class="pt-mobile-menu-row" href="#weather" style="--tile:#ead694">Καιρός <span class="pt-chevron">›</span></a>
+          <a class="pt-mobile-menu-row" href="#news">Νέα και άρθρα <span class="pt-chevron">›</span></a>
+          <a class="pt-mobile-menu-row" href={desktopLink}>Έκδοση υπολογιστή <span class="pt-chevron">↗</span></a>
+        </nav>
+      </section>
+    </main>
+    <footer style="padding:0 14px 22px"><a class="pt-mobile-btn pt-mobile-btn-paper" href={desktopLink}>Έκδοση υπολογιστή ↗</a></footer>
+  </div>
+<script>
+  const home = document.getElementById('pt-home')!;
+  const news = document.getElementById('pt-news')!;
+  const menu = document.getElementById('pt-menu')!;
+  const roots = { home: document.getElementById('pt-mobile-news-home')!, all: document.getElementById('pt-mobile-news-all')! };
+  const groupNames: Record<string,string> = { news:'Νέα', trails:'Διαδρομές', pois:'Σημεία ενδιαφέροντος', tips:'Συμβουλές', gear:'Εξοπλισμός' };
+  const cache = new Map<string,Promise<any[]>>();
+  function posts(category: string) {
+    if (!cache.has(category)) {
+      cache.set(category, fetch('/api/category-posts?category=' + encodeURIComponent(category)).then(async r=>{if(!r.ok)throw Error();const v=await r.json();if(!Array.isArray(v.items))throw Error();return v.items;}).catch(e=>{cache.delete(category);throw e;}));
+    }
+    return cache.get(category)!;
+  }
+  async function render(root: HTMLElement, category: string, limit: number) {
+    const token = (root.dataset.renderToken || '') + 'x';
+    root.dataset.renderToken = token;
+    root.textContent = 'Φόρτωση άρθρων…';
+    try {
+      const items = (await posts(category)).slice(0,limit);
+      if(root.dataset.renderToken !== token)return;
+      root.replaceChildren();
+      for(const item of items) {
+        if(!Number.isSafeInteger(item.id))continue;
+        const article=document.createElement('article');article.className='pt-mobile-card';
+        if(item.image){try{const u=new URL(String(item.image));if(u.protocol==='https:'){const img=document.createElement('img');img.className='pt-mobile-cover';img.src=u.href;img.alt=String(item.alt||'');img.loading='lazy';img.width=640;img.height=360;article.append(img);}}catch{}}
+        const body=document.createElement('div');body.className='pt-mobile-card-body';
+        const h=document.createElement('h3');h.textContent=String(item.title||'Άρθρο');body.append(h);
+        if(item.excerpt){const p=document.createElement('p');p.textContent=String(item.excerpt).slice(0,220)+(String(item.excerpt).length>220?'…':'');body.append(p);}
+        const link=document.createElement('a');link.className='pt-mobile-btn pt-mobile-btn-paper';link.href='/article/'+item.id+'?view=mobile';link.textContent='Περισσότερα ↗';body.append(link);article.append(body);root.append(article);
+      }
+      if(!root.children.length)root.textContent='Δεν υπάρχουν ακόμη δημοσιευμένα άρθρα.';
+    }catch{if(root.dataset.renderToken===token)root.textContent='Τα άρθρα δεν είναι προσωρινά διαθέσιμα.';}
+  }
+  function showSection() {
+    const h=location.hash;
+    const showNews=h==='#news'||h.startsWith('#news-');
+    const showMenu=h==='#menu';
+    home.hidden=showNews||showMenu;news.hidden=!showNews;menu.hidden=!showMenu;
+    if(showNews){const c=h.slice(6)||'news';void render(roots.all,Object.hasOwn(groupNames,c)?c:'news',20);}
+    if(h==='#weather'){requestAnimationFrame(()=>document.getElementById('weather')?.scrollIntoView({block:'start'}));}
+    else window.scrollTo(0,0);
+    const header = document.querySelector<HTMLElement>('[data-mobile-header]');
+    header?.querySelectorAll<HTMLAnchorElement>('[data-mobile-tab]').forEach(a=>{const target=showNews?'news':showMenu?'menu':'home';const active=a.dataset.mobileTab===target;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  }
+  window.addEventListener('hashchange',showSection);showSection();void render(roots.home,'news',2);
+  const fmt=(v:unknown,unit:string)=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('el-GR',{maximumFractionDigits:1})+' '+unit:'—';
+  fetch('/api/weather-live').then(async r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
+    document.querySelectorAll<HTMLElement>('[data-mobile-weather]').forEach(root=>{
+      const s=data.stations?.[root.dataset.mobileWeather||''];root.replaceChildren();
+      if(!s||s.status==='unavailable'){root.textContent='Οι μετρήσεις δεν είναι προσωρινά διαθέσιμες.';return;}
+      const temp=document.createElement('p');temp.className='pt-mobile-weather-value';temp.textContent=fmt(s.temp,'°C');root.append(temp);
+      const note=document.createElement('p');note.className='pt-mobile-muted';note.textContent=(s.status==='stale'?'Παλαιότερη μέτρηση':'Τελευταία διαθέσιμη μέτρηση')+(s.observed?' · '+s.observed:'');root.append(note);
+      const dl=document.createElement('dl');dl.className='pt-mobile-weather-metrics';
+      for(const [label,value] of [['Αίσθηση',fmt(s.feels,'°C')],['Υγρασία',fmt(s.humidity,'%')],['Άνεμος',fmt(s.wind,'km/h')],['Πίεση',fmt(s.pressure,'hPa')],['Βροχή σήμερα',fmt(s.rainToday,'mm')]]){const row=document.createElement('div');const dt=document.createElement('dt');const dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;row.append(dt,dd);dl.append(row);}
+      root.append(dl);const source=document.createElement('p');source.className='pt-mobile-muted';source.textContent=String(s.source||'Μετεωρολογικός σταθμός');root.append(source);
+    });
+  }).catch(()=>document.querySelectorAll('[data-mobile-weather]').forEach(root=>root.textContent='Οι μετρήσεις δεν είναι προσωρινά διαθέσιμες.'));
+</script>
+<style is:global>
+  .pt-mobile-home #weather{scroll-margin-top:155px}
+</style>
+</body>
+</html>

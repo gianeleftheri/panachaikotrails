@@ -140,7 +140,7 @@ if (shell && trailPanel && recreationPanel && drawer) {
       const trail = runtime.__panachaikoTrails?.[selectedCode];
       if (!trail) return;
       const points = trail.segments.flatMap(segment => segment.map(([lng, lat]) => L.latLng(lat, lng)));
-      if (points.length) map.fitBounds(L.latLngBounds(points), { paddingTopLeft: L.point(20, 84), paddingBottomRight: L.point(right, bottom), maxZoom: 15, animate: false });
+      if (points.length) map.fitBounds(L.latLngBounds(points), { paddingTopLeft: L.point(20, document.body.classList.contains('pt-mobile-map') && isBottomSheet() ? 18 : 84), paddingBottomRight: L.point(right, bottom), maxZoom: 15, animate: false });
     } else if (selectedSpot) {
       const size = map.getSize();
       const target = L.point(Math.max(30, (size.x - right) / 2), Math.max(90, (size.y - bottom + 70) / 2));
@@ -256,7 +256,8 @@ if (shell && trailPanel && recreationPanel && drawer) {
   });
   grip.addEventListener('pointermove', event => {
     if (!swipe || swipe.pointer !== event.pointerId) return;
-    const height = Math.max(160, Math.min(window.innerHeight - 150, swipe.height + swipe.y - event.clientY));
+    const maxHeight = document.body.classList.contains('pt-mobile-map') ? window.innerHeight : window.innerHeight - 150;
+    const height = Math.max(160, Math.min(maxHeight, swipe.height + swipe.y - event.clientY));
     shell.style.setProperty('--explorer-sheet-height', height + 'px');
     event.preventDefault();
   });
@@ -265,7 +266,8 @@ if (shell && trailPanel && recreationPanel && drawer) {
     const height = swipe.height + swipe.y - event.clientY; swipe = null;
     shell.classList.remove('is-swiping');
     shell.style.removeProperty('--explorer-sheet-height');
-    const fullHeight = window.innerHeight - 150, halfHeight = Math.min(window.innerHeight * .48, 460);
+    const mobileMode = document.body.classList.contains('pt-mobile-map');
+    const fullHeight = window.innerHeight - (mobileMode ? 0 : 150), halfHeight = Math.min(window.innerHeight * (mobileMode ? .54 : .48), mobileMode ? 620 : 460);
     const choices: Array<[SheetSize, number]> = [['peek', 160], ['half', halfHeight], ['full', fullHeight]];
     choices.sort((a, b) => Math.abs(a[1] - height) - Math.abs(b[1] - height)); setSize(choices[0][0]); window.setTimeout(focusSelection, 220);
   });

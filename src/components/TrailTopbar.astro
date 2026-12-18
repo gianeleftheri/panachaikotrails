@@ -1,7 +1,8 @@
 ---
 import SosPanel from './SosPanel.astro';
+import MobileHeader from './MobileHeader.astro';
 import { trailIcon } from '../lib/trail-icons';
-const { allowTrailSubmissions = false } = Astro.props;
+const { allowTrailSubmissions = false, mobile = false } = Astro.props;
 ---
 <header class="topbar">
   <a class="brand brand-home" href="/" aria-label="Παναχαϊκό – Επιστροφή στην αρχική σελίδα" title="Επιστροφή στην αρχική σελίδα">
@@ -10,6 +11,7 @@ const { allowTrailSubmissions = false } = Astro.props;
     </div>
   </a>
 
+  {mobile && <MobileHeader active="map" />}
   <div class:list={['topbar-actions', { 'has-submit-cta': allowTrailSubmissions }]}>
     <button class="trail-menu-toggle" id="trailMenuToggle" type="button" aria-expanded="false">
       <span class="map-tool-icon icon-trails"><Fragment set:html={trailIcon('hike')} /></span>
@@ -35,7 +37,7 @@ const { allowTrailSubmissions = false } = Astro.props;
     </button>
     <button class="locate-btn recenter-btn" id="recenterBtn" type="button" title="Ακολούθησε τη θέση μου" aria-label="Ακολούθησε τη θέση μου" disabled>
       <span class="map-tool-icon icon-follow"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#b9e52b" stroke="#0b2633" stroke-width="1.8"/><circle cx="12" cy="12" r="1.8" fill="#ff3c98"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="#0b2633" stroke-width="2" stroke-linecap="round"/></svg></span>
-      <span class="tool-label">Ακολούθησε τη θέση μου</span>
+      <span class="tool-label">{mobile ? <Fragment>Ακολούθηση<br/>θέσης</Fragment> : 'Ακολούθησε τη θέση μου'}</span>
     </button>
     <button class="shelter-btn" id="shelterBtn" type="button" title="Βρες το κοντινότερο καταφύγιο" aria-label="Βρες το κοντινότερο καταφύγιο"><span class="map-tool-icon icon-shelter"><Fragment set:html={trailIcon('shelter')} /></span><span class="tool-label">Καταφύγιο</span></button>
     <SosPanel />

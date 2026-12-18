@@ -11,12 +11,12 @@ import Navigation3dHudLayer from './Navigation3dHudLayer.astro';
 import RouteNavigationController from './RouteNavigationController.astro';
 import MapLibreTerrainV3 from './MapLibreTerrainV3.astro';
 
-const { allowTrailSubmissions = false } = Astro.props;
+const { allowTrailSubmissions = false, mobile = false } = Astro.props;
 ---
 
 <div class="trail-app" data-trail-app>
   <div id="map" aria-label="Διαδραστικός χάρτης μονοπατιών"></div>
-  <TrailTopbar allowTrailSubmissions={allowTrailSubmissions} />
+  <TrailTopbar allowTrailSubmissions={allowTrailSubmissions} mobile={mobile} />
   <RouteBuilder />
   <RecreationPanel />
 
@@ -55,4 +55,5 @@ const { allowTrailSubmissions = false } = Astro.props;
   import '../scripts/movable-panels';
   import '../scripts/map-explorer';
   import '../scripts/destination-area-review';
+  import '../scripts/mobile-map';
 </script>

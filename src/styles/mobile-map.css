@@ -184,7 +184,7 @@ body.map-home-theme.pt-mobile-map .mobile-route-expand{display:inline-grid;place
   body.map-home-theme.pt-mobile-map.navigation-active #navigationHud :is(#navSizeBtn,#navHideBtn){width:44px!important;height:44px!important;min-height:44px!important;border:1px solid #20221d;border-radius:2px!important;background:#fffdf6!important;color:#20221d!important;box-shadow:2px 2px 0 #20221d}
   body.map-home-theme.pt-mobile-map.navigation-active #navigationHud .nav-view-switch button{min-height:44px!important;min-width:44px!important}
   body.map-home-theme.pt-mobile-map.navigation-active #navMobileDock:not([hidden]){
-    position:fixed;left:8px;right:82px;bottom:calc(7px + env(safe-area-inset-bottom,0px));z-index:4301;
+    position:fixed;left:8px;right:82px;bottom:calc(15px + env(safe-area-inset-bottom,0px));z-index:4301;
     display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch;pointer-events:auto
   }
   body.map-home-theme.pt-mobile-map.navigation-active #navMobileDock button{

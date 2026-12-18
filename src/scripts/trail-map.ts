@@ -960,6 +960,19 @@ if (app) {
   recenterBtn?.addEventListener('click', () => { if (userPosition) { map.flyTo([userPosition.lat, userPosition.lng], 16); recenterBtn.classList.add('following'); } });
   map.on('dragstart', () => recenterBtn?.classList.remove('following'));
   document.addEventListener('panachaiko:navigation-start', enableRecenter);
+  document.addEventListener('panachaiko:navigation-exit', event => {
+    if (!(event as CustomEvent<{finish?:boolean}>).detail?.finish || !document.body.classList.contains('pt-mobile-map') || !window.matchMedia('(max-width:760px)').matches) return;
+    if (selectedCode) {
+      setTrailStyle(selectedCode,false);
+      const row = document.getElementById(`row-${selectedCode}`);
+      row?.classList.remove('active');
+      if (row) row.style.borderLeftColor = 'transparent';
+    }
+    selectedCode = null; requestedCode = null;
+    clearSelectedPoiMarkers(); closeDrawer(); setTrailPanelOpen(false);
+    distanceBadge?.classList.remove('show'); recenterBtn?.classList.remove('following');
+    requestAnimationFrame(() => { map.invalidateSize(); if(allBounds.length)map.fitBounds(L.latLngBounds(allBounds), {padding:[40,40]}); });
+  });
 
   rbTrailSelect?.addEventListener('change', syncRouteCalculationState);
 

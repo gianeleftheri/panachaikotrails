@@ -1,3 +1,6 @@
+---
+import { trailIcon } from '../lib/trail-icons';
+---
 <section class="nav-hud" id="navigationHud" aria-live="polite" aria-label="Ζωντανή πεζοπορική πλοήγηση">
   <div class="nav-hud-head">
     <button class="nav-back" id="navBackBtn" type="button" aria-label="Επιστροφή στην επιλογή διαδρομής">←</button>
@@ -48,8 +51,19 @@
   </div>
 </section>
 <button class="nav-reopen" id="navReopenBtn" type="button" hidden aria-label="Εμφάνιση ενεργής πλοήγησης">🥾 Διαδρομή <span>›</span></button>
+<div class="nav-mobile-dock" id="navMobileDock" role="group" aria-label="Έλεγχος ενεργής πλοήγησης" hidden>
+  <button type="button" id="navMobileToggleBtn" aria-controls="navigationHud" aria-expanded="false" aria-label="Εμφάνιση πλοήγησης">
+    <span class="nav-mobile-icon" set:html={trailIcon('compass')} />
+    <span id="navMobileToggleLabel">Πλοήγηση</span>
+  </button>
+  <button type="button" id="navMobileFinishBtn" aria-label="Τερματισμός πλοήγησης και επαναφορά χάρτη">
+    <span class="nav-mobile-icon nav-stop-icon" aria-hidden="true"><span></span></span>
+    <span>Τερματισμός</span>
+  </button>
+</div>
 
 <style>
+  .nav-mobile-dock{display:none}
   .nav-hud{display:none;position:fixed;left:50%;bottom:22px;z-index:2200;transform:translateX(-50%);width:min(720px,calc(100vw - 28px));background:rgba(16,43,67,.96);border:1px solid var(--brass-solid);border-radius:12px;box-shadow:0 14px 46px rgba(0,0,0,.6);backdrop-filter:blur(16px);padding:12px 14px;color:var(--parchment)}
   .nav-hud.open{display:block}.nav-hud.off-route{border-color:#d9a441;box-shadow:0 0 0 2px rgba(217,164,65,.13),0 14px 46px rgba(0,0,0,.6)}.nav-hud.arrived{border-color:var(--moss)}
   .nav-hud-head{display:flex;align-items:center;gap:10px}.nav-back{width:36px;height:36px;border-radius:50%;border:1px solid var(--brass);background:rgba(255,255,255,.04);color:var(--parchment);cursor:pointer;font-size:20px}.nav-title-wrap{flex:1;min-width:0}.nav-kicker{font-size:9px;letter-spacing:.14em;color:var(--moss)}.nav-title{font:600 14px/1.25 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
@@ -154,6 +168,7 @@
   let lastPosition: { point: RoutePoint; time: number } | null = null;
   let audioContext: AudioContext | null = null;
   let hiddenMapGroups: L.LayerGroup[] = [];
+  let hiddenMapPaths: L.Polyline[] = [];
   const lockedControlState = new Map<HTMLButtonElement, boolean>();
 
   const haversine = (a: RoutePoint, b: RoutePoint) => {
@@ -248,6 +263,13 @@
   };
 
   const reopenBtn = document.getElementById('navReopenBtn') as HTMLButtonElement | null;
+  const mobileDock = document.getElementById('navMobileDock');
+  const mobileToggle = document.getElementById('navMobileToggleBtn') as HTMLButtonElement | null;
+  const mobileToggleLabel = document.getElementById('navMobileToggleLabel');
+  const mobileFinish = document.getElementById('navMobileFinishBtn');
+  const mobileViewport = window.matchMedia('(max-width:760px)');
+  const isMobile = () => document.body.classList.contains('pt-mobile-map') && mobileViewport.matches;
+  const hideBtn = document.getElementById('navHideBtn');
   const sizeBtn = document.getElementById('navSizeBtn');
   const dockBtn = document.getElementById('navDockBtn');
   const setCompact = (compact: boolean) => {
@@ -258,15 +280,34 @@
     if (sizeBtn) sizeBtn.textContent = compact ? '＋' : '−';
   };
   sizeBtn?.addEventListener('click', () => setCompact(!hud?.classList.contains('compact')));
-  document.getElementById('navHideBtn')?.addEventListener('click', () => {
-    hud?.classList.remove('open');
-    if (reopenBtn) { reopenBtn.hidden = false; reopenBtn.focus(); }
-  });
-  reopenBtn?.addEventListener('click', () => {
-    hud?.classList.add('open');
-    reopenBtn.hidden = true;
-    document.getElementById('navHideBtn')?.focus();
-  });
+  const syncDock = () => {
+    const active = document.body.classList.contains('navigation-active');
+    const visible = Boolean(hud?.classList.contains('open'));
+    if (mobileDock) mobileDock.hidden = !active || !isMobile();
+    if (reopenBtn) reopenBtn.hidden = !active || visible || isMobile();
+    if (hideBtn) {
+      hideBtn.setAttribute('aria-label', isMobile() ? 'Ελαχιστοποίηση πλοήγησης' : 'Απόκρυψη κάρτας πλοήγησης');
+      hideBtn.setAttribute('title', isMobile() ? 'Ελαχιστοποίηση' : 'Απόκρυψη');
+    }
+    if (mobileToggle) {
+      mobileToggle.setAttribute('aria-expanded', String(visible));
+      mobileToggle.setAttribute('aria-label', visible ? 'Ελαχιστοποίηση πλοήγησης' : 'Εμφάνιση πλοήγησης');
+    }
+    if (mobileToggleLabel) mobileToggleLabel.textContent = visible ? 'Απόκρυψη' : 'Πλοήγηση';
+  };
+  const setHudVisible = (visible: boolean, moveFocus = false) => {
+    if (!document.body.classList.contains('navigation-active')) return;
+    hud?.classList.toggle('open', visible);
+    syncDock();
+    if (moveFocus) {
+      if (visible) hideBtn?.focus({preventScroll:true});
+      else (isMobile() ? mobileToggle : reopenBtn)?.focus({preventScroll:true});
+    }
+  };
+  hideBtn?.addEventListener('click', () => setHudVisible(false,true));
+  reopenBtn?.addEventListener('click', () => setHudVisible(true,true));
+  mobileToggle?.addEventListener('click', () => setHudVisible(!hud?.classList.contains('open'),true));
+  mobileViewport.addEventListener('change',syncDock);
   dockBtn?.addEventListener('click', () => {
     const right = !hud?.classList.contains('dock-right');
     hud?.classList.toggle('dock-right', right);
@@ -279,6 +320,7 @@
     if (active) setCompact(true);
     hud?.classList.toggle('open', active);
     document.body.classList.toggle('navigation-active', active);
+    syncDock();
   };
 
   const syncFollowUi = () => {
@@ -312,6 +354,7 @@
     document.getElementById('trailMenuToggle')?.classList.remove('open');
     document.getElementById('routeBuilderPanel')?.classList.remove('open');
     document.getElementById('routeBuilderToggle')?.classList.remove('open');
+    document.getElementById('routeBuilderToggle')?.setAttribute('aria-expanded','false');
     document.getElementById('trailDrawer')?.classList.remove('open');
     document.getElementById('trailDrawerHandle')?.classList.remove('open');
     document.getElementById('shelterPanel')?.classList.remove('show');
@@ -360,12 +403,12 @@
       if (layer instanceof L.LayerGroup) hiddenMapGroups.push(layer);
     });
     hiddenMapGroups.forEach(group => { if (map.hasLayer(group)) map.removeLayer(group); });
-    const standalone: L.Layer[] = [];
+    hiddenMapPaths = [];
     map.eachLayer(layer => {
       if (layer === routeGroup || routeChildren.has(layer) || layer instanceof L.TileLayer || layer instanceof L.LayerGroup) return;
-      if (layer instanceof L.Polyline) standalone.push(layer);
+      if (layer instanceof L.Polyline) hiddenMapPaths.push(layer);
     });
-    standalone.forEach(layer => map.removeLayer(layer));
+    hiddenMapPaths.forEach(layer => map.removeLayer(layer));
   };
 
   const leaveFocusedMap = () => {
@@ -375,8 +418,10 @@
       const routeGroup = runtime.__panachaikoFullRouteLayer;
       if (routeGroup && map.hasLayer(routeGroup)) map.removeLayer(routeGroup);
       hiddenMapGroups.forEach(group => { if (!map.hasLayer(group)) group.addTo(map); });
+      hiddenMapPaths.forEach(layer => { if (!map.hasLayer(layer)) layer.addTo(map); });
     }
     hiddenMapGroups = [];
+    hiddenMapPaths = [];
     runtime.__panachaikoFullRouteLayer = undefined;
     lockOtherControls(false);
   };
@@ -577,6 +622,7 @@
 
   backBtn?.addEventListener('click', () => exitNavigation(false));
   finishBtn?.addEventListener('click', () => exitNavigation(true));
+  mobileFinish?.addEventListener('click', () => { if (plan) exitNavigation(true); });
 
   btn2d?.addEventListener('click', () => {
     btn2d.classList.add('active');

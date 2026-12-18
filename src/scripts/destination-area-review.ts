@@ -108,13 +108,21 @@ const start = () => {
     if (!spots.some(item => spotKey(item) === key)) { spots.push(spot); renderSpots(); }
     setKind('recreation'); recreationSelect.value = key; chooseRecreation();
   });
+  const lockedControls = new Map<HTMLInputElement | HTMLButtonElement | HTMLSelectElement, boolean>();
   document.addEventListener('panachaiko:navigation-start', () => {
     if (marker) { marker.remove(); marker = null; }
     stop(); notice.hidden = true;
-    panel.querySelectorAll<HTMLInputElement | HTMLButtonElement | HTMLSelectElement>('input,button,select').forEach(input => { input.disabled = true; });
+    panel.querySelectorAll<HTMLInputElement | HTMLButtonElement | HTMLSelectElement>('input,button,select').forEach(input => { lockedControls.set(input,input.disabled); input.disabled = true; });
   });
-  document.addEventListener('panachaiko:navigation-exit', () => {
+  document.addEventListener('panachaiko:navigation-exit', event => {
+    lockedControls.forEach((disabled,input) => { input.disabled = disabled; });
+    lockedControls.clear();
     kindInputs.forEach(input => { input.disabled = false; });
+    const finish = Boolean((event as CustomEvent<{finish?:boolean}>).detail?.finish);
+    if (finish && document.body.classList.contains('pt-mobile-map') && window.matchMedia('(max-width:760px)').matches) {
+      trailSelect.value = ''; recreationSelect.value = ''; setKind('trail');
+      window.setTimeout(syncRouteCalculationState, 0); return;
+    }
     const previousLat = lat.value, previousLng = lng.value;
     setKind(kind);
     if (kind === 'recreation') chooseRecreation();

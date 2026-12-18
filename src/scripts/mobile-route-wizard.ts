@@ -119,7 +119,11 @@ if (panel && document.body.classList.contains('pt-mobile-map')) {
   document.addEventListener('panachaiko:route-preview',()=>queueMicrotask(()=>{showStep(3);sync();}));
   document.addEventListener('panachaiko:trail-selected',()=>queueMicrotask(sync));
   document.addEventListener('panachaiko:recreation-selected',()=>queueMicrotask(sync));
-  document.addEventListener('panachaiko:navigation-exit',()=>queueMicrotask(sync));
+  document.addEventListener('panachaiko:navigation-exit',event=>queueMicrotask(()=>{
+    if ((event as CustomEvent<{finish?:boolean}>).detail?.finish && mobile.matches) {
+      search.value=''; listSignature=''; returnToRoute.hidden=true; showStep(1);
+    } else sync();
+  }));
   const updateOpen = () => {
     const open = panel.classList.contains('open');
     const active = mobile.matches;
